@@ -69,6 +69,16 @@ local appearance = {
     { kind = "action", label = L("Temas do EmulationStation"), icon = "set_appearance",
       desc = L("Abre a Loja de Temas do EmulationStation (Ferramentas de sistema): temas compatíveis com o sistema do console, com prévia, tamanho de tela e compatibilidade."),
       on_a = function() App.push("esthemes", { from = "settings" }) end },
+    { kind = "value", label = L("Resolução da tela"), icon = "set_appearance",
+      desc = L("Resolução de saída da tela. O hub reconhece a tela sozinho; escolha outra só se a imagem ficar cortada, esticada ou pequena. A testa a resolução: se o console não aceitar ou você não confirmar em 15 s, a anterior volta."),
+      value = function()
+        local D = require("core.display")
+        local w, h = love.graphics.getDimensions()
+        local saved = D.saved()
+        if saved == nil or saved == "auto" then return I18N.tr(L("Automática")) .. " (" .. D.key(w, h) .. ")" end
+        return D.key(w, h)
+      end,
+      on_a = function() App.push("resolution") end },
     { kind = "value", label = L("Fonte do texto"), icon = "set_text",
       desc = L("Esquerda/direita troca a fonte de todo o aplicativo (6 opções). A fonte nova é ajustada para caber nas telas. As letras pixeladas dos títulos e botões não mudam. A escolha fica salva."),
       value = function()

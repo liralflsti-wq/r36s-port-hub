@@ -50,7 +50,7 @@ local App = {
 }
 _G.App = App
 
-local SCREEN_NAMES = { "disclaimer", "menu", "store", "categories", "details", "about", "settings", "files", "sections", "search", "downloads", "news", "console", "ftp", "ftp_activity", "ftp_help", "textinput", "sdanalyzer", "integrity", "netdiag", "update", "themes", "sdcheck", "esthemes", "splash", "language", "settings_cat", "tester", "consoleid", "wifi", "wifi_connect", "r36control", "sdmaint", "sdmaint_run", "compat", "datetime", "tzpicker", "datetime_edit", "pmmanager", "streamrec", "recordings", "updmgr", "upd_local", "upd_pkg", "upd_history", "upd_backups", "upd_notes", "bios", "bios_list", "bios_pkg", "bios_hist", "folderpick", "battery", "infolist", "library", "library_games", "textview", "padtest", "pendports", "achievements", "albums", "assistant", "avatar_pick", "birthday", "playtime", "portsdir" }
+local SCREEN_NAMES = { "disclaimer", "menu", "store", "categories", "details", "about", "settings", "files", "sections", "search", "downloads", "news", "console", "ftp", "ftp_activity", "ftp_help", "textinput", "sdanalyzer", "integrity", "netdiag", "update", "themes", "sdcheck", "esthemes", "splash", "language", "settings_cat", "tester", "consoleid", "wifi", "wifi_connect", "r36control", "sdmaint", "sdmaint_run", "compat", "datetime", "tzpicker", "datetime_edit", "pmmanager", "streamrec", "recordings", "updmgr", "upd_local", "upd_pkg", "upd_history", "upd_backups", "upd_notes", "bios", "bios_list", "bios_pkg", "bios_hist", "folderpick", "battery", "infolist", "library", "library_games", "textview", "padtest", "pendports", "achievements", "albums", "assistant", "avatar_pick", "birthday", "playtime", "portsdir", "resolution" }
 
 ---------------------------------------------------------------------------
 -- Navegacao
@@ -490,7 +490,8 @@ end
 function App.open_downloads(from_start)
   local cur = App.current()
   if not cur or cur.name == "disclaimer" or cur.name == "splash" or (cur.name == "language" and cur.first)
-    or (cur.name == "birthday" and cur.p and cur.p.first) then return end      -- abertura/idioma/perfil/aviso vem primeiro
+    or (cur.name == "birthday" and cur.p and cur.p.first)
+    or (cur.name == "resolution" and cur.first) then return end      -- abertura/idioma/perfil/aviso vem primeiro
   -- janelas que pedem uma resposta (dialogos, confirmacoes, exclusao, runtimes)
   if App.dialog or Uninstall.job or Runtimes.job then
     if from_start then App.toast(L("Responda a mensagem na tela antes de abrir os downloads."), "info") end
@@ -623,11 +624,16 @@ function love.load(args)
   for _, n in ipairs(SCREEN_NAMES) do App.screens[n] = require("ui.screens." .. n) end
   Input.handler = on_action
 
-  -- canvas logico 640x480 se a tela tiver outro tamanho (ex.: testes no PC)
-  local w, h = lg.getDimensions()
-  if w ~= T.W or h ~= T.H then
-    App.canvas = lg.newCanvas(T.W, T.H)
-    App.canvas:setFilter("linear", "linear")
+  -- resolucao da tela (reconhecida ou escolhida) e canvas logico 640x480
+  -- quando a tela tiver outro tamanho
+  local okd, derr = pcall(function() require("core.display").boot() end)
+  if not okd then
+    U.log("Resolução: falha na abertura:", tostring(derr))
+    local w, h = lg.getDimensions()
+    if w ~= T.W or h ~= T.H then
+      App.canvas = lg.newCanvas(T.W, T.H)
+      App.canvas:setFilter("linear", "linear")
+    end
   end
 
   -- etapas reais da inicializacao (a tela de abertura mostra o andamento)
@@ -867,7 +873,14 @@ function App.after_language()
   local Ach = require("core.achievements")
   local function to_disclaimer() App.reset_to("disclaimer", { from_language = true }) end
   local function ask_birthday() App.push("birthday", { first = true, done = to_disclaimer }) end
-  Ach.ask_name(true, ask_birthday)
+  local function ask_name() Ach.ask_name(true, ask_birthday) end
+  -- tela nao reconhecida: escolher a resolucao antes de seguir
+  local okd, D = pcall(require, "core.display")
+  if okd and D.needs_choice() then
+    App.push("resolution", { first = true, done = ask_name })
+  else
+    ask_name()
+  end
 end
 
 --- o usuario confirmou a leitura do aviso

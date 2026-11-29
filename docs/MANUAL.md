@@ -677,3 +677,14 @@ O hub acha a pasta dos ports sozinho no ArkOS, dArkOS, dArkOSRE e ArkOS4Clone. E
 
 Se a Central abrir vazia ("Catálogo embutido • 0 ports"), o hub tentou baixar o catálogo e não conseguiu. Ele tenta três endereços (GitHub raw, jsDelivr e github.com) e, se o curl falhar, o wget. O motivo aparece na própria Central e em **Diagnóstico do app** (linha **Motivo**). Causas comuns: Wi-Fi sem internet, DNS e data/hora errada no console (bloqueia a conexão segura).
 
+## Resolução da tela
+
+No primeiro acesso o hub reconhece o tamanho da tela sozinho. Se não conseguir, logo depois do idioma ele avisa que não foi possível reconhecer as dimensões da tela e pede para escolher uma resolução.
+
+Para trocar depois: **Configurações → Aparência e personalização → Resolução da tela**.
+
+- **Automática** usa a resolução reconhecida (marcada como RECONHECIDA na lista).
+- **A** testa a resolução escolhida. Se o console não aceitar, a anterior volta na hora.
+- Se aceitar, aparece "Manter esta resolução?": **A** mantém; sem resposta em 15 s (por exemplo, tela preta), a anterior volta sozinha. **B** volta na hora.
+- A interface continua em 640x480 e é ampliada para a tela, com faixas pretas quando a proporção é diferente.
+
