@@ -22,5 +22,16 @@ jobs:
           if ! git ls-remote --exit-code --heads origin release-0.5.5 >/dev/null; then
             echo "Ramo release-0.5.5 nao existe (ja publicado?)."; exit 0; fi
           git fetch origin release-0.5.5
-          git push origin FETCH_HEAD:refs/heads/main
+          rel=$(git rev-parse FETCH_HEAD)
+          git fetch origin main
+          git checkout -q -B main origin/main
+          if git merge-base --is-ancestor origin/main "$rel"; then
+            git push origin "$rel":refs/heads/main
+          else
+            # o main recebeu commits depois (ex.: ports.json): junta os dois
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git merge --no-edit -m "Publica o codigo 0.5.5 BETA" "$rel"
+            git push origin HEAD:refs/heads/main
+          fi
           git push origin --delete release-0.5.5
