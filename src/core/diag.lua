@@ -56,7 +56,10 @@ function D.run()
   if last then ct = ct .. "  •  " .. L("última atualização online: ") .. require("core.clock").datetime(last, true) end
   if not url then add(L("Catálogo"), "warn", L("Nenhum endereço de catálogo online configurado. ") .. ct)
   elseif Catalog.source == "online" or Catalog.source == "cache" then add(L("Catálogo"), Catalog.source == "online" and "ok" or "warn", ct)
-  else add(L("Catálogo"), "error", L("O catálogo online não foi carregado. ") .. ct) end
+  else
+    local why = (Catalog.remote_error and Catalog.remote_error ~= "") and (L("Motivo: ") .. Catalog.remote_error .. ". ") or ""
+    add(L("Catálogo"), "error", L("O catálogo online não foi carregado. ") .. why .. ct)
+  end
 
   -- downloads
   local Downloads = require("core.downloads")

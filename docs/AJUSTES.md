@@ -1213,3 +1213,13 @@ As fontes Inter com cirílico continuam (88 KB) para mostrar nomes de ports que 
 - **Teste de controles**: segurar B por **3 s** para voltar (antes 5 s).
 - **Fonte do texto** (Aparência e personalização): 6 opções — Chakra Petch (padrão), Atkinson Hyperlegible, Barlow, Titillium Web, Kanit e Ubuntu. A fonte nova é reduzida automaticamente se for mais larga que a Chakra Petch, para caber nas telas. Pixeladas não mudam. Preferência `font_family`. Licenças OFL/UFL em `port/r36sporthub/licenses/`.
 - **Primeiro acesso**: idioma → nome do perfil → aniversário (B pula) → Aviso importante. O assistente fica quieto até o aviso.
+
+### Ajustes de 25/11 e 29/11 (0.5.5)
+
+- **Espanhol** (`src/i18n/es.lua`, novo): tradução completa (4.313 textos), na lista de idiomas com bandeira da Espanha desenhada (`ui/screens/language.lua`). `lib/i18n.lua`: idioma `es`, ñ/Ñ nas maiúsculas e reserva no inglês para texto sem tradução. As etiquetas de raridade usam `I18N.upper` (antes "COMúN").
+- **Textos novos traduzidos** (inglês e espanhol): tela Pasta dos ports, motivo do erro do catálogo e mensagens da Central vazia.
+- **Powkiddy X55** ("arquivo corrompido" ao instalar): se o `unzip` não existe ou é o do BusyBox, o ZIP é extraído com o 7-Zip do hub; se o `unzip` falhar, tenta de novo com o 7-Zip. O 7-Zip é copiado para `/tmp`, `/dev/shm` ou `~/.cache` se a pasta do hub não permitir executar (`threads/install_thread.lua`).
+- **muOS / RG35XX H** (ports não aparecem): o launcher descobre a própria pasta e usa ela como pasta dos ports; nova tela **Pasta dos ports** para escolher à mão (`ui/screens/portsdir.lua`, `conf/ports_dir.txt`, `port/R36S PORT HUB.sh`).
+- **RG40XX H (Knulli)**, **RG35XX H** e **Powkiddy X55** na base de placas (`data/console_signatures.json`) e na tabela de aparelhos do README.
+- **Catálogo que não carrega** (relato de usuário no ArkOS 2.0, hub 0.5.4, "Catálogo embutido • 0 ports"): o catálogo remoto está correto (66 ports); a falha é na rede do console. Agora: espelhos jsDelivr e github.com, tempo limite de 60 s, wget se o curl falhar, e o motivo (ex.: "rc=6 nao achou o servidor (DNS)") na Central e no Diagnóstico (`threads/fetch_thread.lua`, `bin/fetch.sh`, `core/diag.lua`, `ui/screens/store.lua`).
+

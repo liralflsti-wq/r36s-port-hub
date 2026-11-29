@@ -11,14 +11,24 @@ XDG_DATA_HOME_ORIG="$XDG_DATA_HOME"
 PH_LD_SET=${LD_LIBRARY_PATH+1}; PH_LD_ORIG="$LD_LIBRARY_PATH"
 PH_SDL_SET=${SDL_GAMECONTROLLERCONFIG+1}; PH_SDL_ORIG="$SDL_GAMECONTROLLERCONFIG"
 
+# pasta onde este launcher esta: e a pasta de ports do sistema (vale para
+# ArkOS, dArkOS, ArkOS4Clone, ROCKNIX, Knulli, muOS...)
+SELF_DIR="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
+
 if [ -d "/opt/system/Tools/PortMaster/" ]; then
   controlfolder="/opt/system/Tools/PortMaster"
 elif [ -d "/opt/tools/PortMaster/" ]; then
   controlfolder="/opt/tools/PortMaster"
 elif [ -d "$XDG_DATA_HOME/PortMaster/" ]; then
   controlfolder="$XDG_DATA_HOME/PortMaster"
-else
+elif [ -d "/mnt/mmc/MUOS/PortMaster/" ]; then
+  controlfolder="/mnt/mmc/MUOS/PortMaster"            # muOS
+elif [ -d "/mnt/sdcard/MUOS/PortMaster/" ]; then
+  controlfolder="/mnt/sdcard/MUOS/PortMaster"         # muOS (cartao 2)
+elif [ -d "/roms/ports/PortMaster/" ]; then
   controlfolder="/roms/ports/PortMaster"
+else
+  controlfolder="${SELF_DIR:-/roms/ports}/PortMaster"
 fi
 
 HAS_PM=0
@@ -32,7 +42,21 @@ fi
 # "directory" vem do control.txt (roms ou roms2). Sem PortMaster, assume roms.
 directory=${directory:-roms}
 
-GAMEDIR="/$directory/ports/r36sporthub"
+# O hub fica junto deste launcher; sem a pasta dele ali, usa /<directory>/ports
+PORTS_AUTO="/$directory/ports"
+if [ -n "$SELF_DIR" ] && [ -d "$SELF_DIR/r36sporthub" ]; then PORTS_AUTO="$SELF_DIR"; fi
+GAMEDIR="$PORTS_AUTO/r36sporthub"
+# Pasta dos ports escolhida no hub (Configuracoes > Downloads > Pasta dos ports),
+# para sistemas em que a deteccao automatica erra
+read_ports_dir() {
+  PORTS_DIR="$PORTS_AUTO"
+  if [ -f "$GAMEDIR/conf/ports_dir.txt" ]; then
+    PD_MAN=$(head -n 1 "$GAMEDIR/conf/ports_dir.txt" | tr -d '\r')
+    [ -n "$PD_MAN" ] && [ -d "$PD_MAN" ] && PORTS_DIR="$PD_MAN"
+  fi
+  export PORTHUB_PORTS_DIR="$PORTS_DIR"
+}
+read_ports_dir
 CONFDIR="$GAMEDIR/conf"
 
 mkdir -p "$CONFDIR" "$GAMEDIR/tmp"
@@ -40,7 +64,7 @@ cd "$GAMEDIR" || exit 1
 
 > "$GAMEDIR/log.txt" && exec > >(tee "$GAMEDIR/log.txt") 2>&1
 echo "[launcher] R36S PORT HUB BETA - $(date)"
-echo "[launcher] GAMEDIR=$GAMEDIR  PortMaster=$HAS_PM ($controlfolder)"
+echo "[launcher] GAMEDIR=$GAMEDIR  PORTS=$PORTS_DIR  PortMaster=$HAS_PM ($controlfolder)"
 
 # Dados do app (cache do catalogo, capas, registro de instalados)
 export XDG_DATA_HOME="$CONFDIR"
@@ -49,7 +73,8 @@ export XDG_DATA_HOME="$CONFDIR"
 export PORTHUB_XDG_ORIG="$XDG_DATA_HOME_ORIG"
 [ -d "$controlfolder" ] && export PORTHUB_PM_DIR="$controlfolder"
 export PORTHUB_DIR="$GAMEDIR"
-export PORTHUB_PORTS_DIR="/$directory/ports"
+export PORTHUB_PORTS_DIR="$PORTS_DIR"
+export PORTHUB_PORTS_AUTO="$PORTS_AUTO"
 
 rm -f "$CONFDIR/.restart_es"
 rm -f "$CONFDIR/.run_tool"
@@ -67,7 +92,7 @@ rm -f "$CONFDIR/.restart_app"
 #   state=booting  -> se o app fechar sem confirmar que abriu, restaura o backup
 # So arquivos do hub ("R36S PORT HUB.sh" e r36sporthub/...) sao tocados.
 # -----------------------------------------------------------------------------
-PORTSD="/$directory/ports"
+PORTSD="$PORTS_AUTO"   # onde esta o hub (backups do update)
 UPD_J="$GAMEDIR/backups/.journal"
 upd_get() { sed -n "s/^$1=//p" "$UPD_J" 2>/dev/null | head -n 1; }
 upd_restore() {
@@ -135,6 +160,7 @@ UPD_RETRY=0
 # Ela roda com o app fechado (tela e controles livres) e, ao sair dela,
 # o R36S PORT HUB abre de novo, na tela de onde a ferramenta foi chamada.
 while true; do
+  read_ports_dir   # a pasta pode ter sido trocada no hub (reinicio do app)
 
   # versao recem-instalada: esta abertura precisa ser confirmada pelo app
   if [ "$(upd_get state)" = "pending" ]; then
@@ -208,7 +234,7 @@ while true; do
       PLAY_T0=$(date +%s)   # tempo de jogo: o app soma na volta
       (
         cd "${HOME:-/home/ark}" 2>/dev/null || cd /
-        unset PORTHUB_DIR PORTHUB_PORTS_DIR PORTHUB_PM_DIR PORTHUB_XDG_ORIG PORTHUB_RETURN
+        unset PORTHUB_DIR PORTHUB_PORTS_DIR PORTHUB_PORTS_AUTO PORTHUB_PM_DIR PORTHUB_XDG_ORIG PORTHUB_RETURN
         export XDG_DATA_HOME="$XDG_DATA_HOME_ORIG"
         if [ -n "$PH_LD_SET" ]; then export LD_LIBRARY_PATH="$PH_LD_ORIG"; else unset LD_LIBRARY_PATH; fi
         if [ -n "$PH_SDL_SET" ]; then export SDL_GAMECONTROLLERCONFIG="$PH_SDL_ORIG"; else unset SDL_GAMECONTROLLERCONFIG; fi
@@ -229,7 +255,7 @@ while true; do
     rm -f "$CONFDIR/.run_port"
     PORT_SH=${PORT_REQ%%|*}
     PORT_ID=$(printf '%s' "${PORT_REQ#*|}" | tr -cd 'A-Za-z0-9_-')
-    PORTS_ROOT="/$directory/ports"
+    PORTS_ROOT="$PORTS_DIR"
     case "$PORT_SH" in
       ""|*/*|*..*) PORT_SH="" ;;
       *.sh|*.SH) ;;
@@ -241,7 +267,7 @@ while true; do
       PLAY_T0=$(date +%s)   # tempo de jogo: o app soma na volta
       (
         cd "$PORTS_ROOT" || exit 1
-        unset PORTHUB_DIR PORTHUB_PORTS_DIR PORTHUB_PM_DIR PORTHUB_XDG_ORIG PORTHUB_RETURN
+        unset PORTHUB_DIR PORTHUB_PORTS_DIR PORTHUB_PORTS_AUTO PORTHUB_PM_DIR PORTHUB_XDG_ORIG PORTHUB_RETURN
         export XDG_DATA_HOME="$XDG_DATA_HOME_ORIG"
         if [ -n "$PH_LD_SET" ]; then export LD_LIBRARY_PATH="$PH_LD_ORIG"; else unset LD_LIBRARY_PATH; fi
         if [ -n "$PH_SDL_SET" ]; then export SDL_GAMECONTROLLERCONFIG="$PH_SDL_ORIG"; else unset SDL_GAMECONTROLLERCONFIG; fi

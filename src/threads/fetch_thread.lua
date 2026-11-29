@@ -19,6 +19,26 @@ local function fsize(p)
   return s or 0
 end
 
+-- erros comuns do curl, para o diagnostico dizer o que houve
+local CURL = {
+  [6] = "DNS: nao achou o servidor", [7] = "sem conexao com o servidor", [22] = "o servidor recusou (HTTP)",
+  [28] = "tempo esgotado", [35] = "falha na conexao segura (TLS)", [47] = "redirecionamentos demais",
+  [52] = "servidor nao respondeu", [56] = "conexao caiu", [60] = "certificado invalido (data/hora?)",
+  [127] = "curl/wget nao encontrado",
+}
+
+-- espelhos para o catalogo no GitHub: se o raw.githubusercontent.com falhar
+-- (bloqueio de DNS/provedor, rede lenta), tenta o jsDelivr e o github.com
+local function mirrors(url)
+  local out = { url }
+  local o, r, b, path = url:match("^https://raw%.githubusercontent%.com/([^/]+)/([^/]+)/([^/]+)/(.+)$")
+  if o then
+    out[#out + 1] = "https://cdn.jsdelivr.net/gh/" .. o .. "/" .. r .. "@" .. b .. "/" .. path
+    out[#out + 1] = "https://github.com/" .. o .. "/" .. r .. "/raw/" .. b .. "/" .. path
+  end
+  return out
+end
+
 local function read_head(p, n)
   local f = io.open(p, "rb")
   if not f then return "" end
@@ -35,7 +55,7 @@ while true do
     local rcf = req.out .. ".rc"
     local pidf = req.out .. ".pid"
     os.remove(tmp); os.remove(rcf)
-    local maxt = req.kind == "catalog" and 25 or 30
+    local maxt = req.kind == "catalog" and 60 or 30
     local rc
     if req.part then
       -- so o comeco do arquivo (manifesto de um pacote .zip)
@@ -43,15 +63,25 @@ while true do
         .. math.floor(tonumber(req.part) or 262144) .. " >/dev/null 2>&1")
       rc = (ok == 0 or ok == true) and 0 or 1
     else
-      os.execute("sh " .. shq(fetch_sh) .. " get " .. shq(req.url) .. " " .. shq(tmp) .. " "
-        .. shq(pidf) .. " " .. shq(rcf) .. " " .. maxt .. " >/dev/null 2>&1")
-      local rcs = read_head(rcf, 16)
-      rc = tonumber(rcs:match("%d+") or "1")
+      local urls = req.kind == "catalog" and mirrors(req.url) or { req.url }
+      local tried = {}
+      for i, u in ipairs(urls) do
+        os.remove(tmp); os.remove(rcf)
+        os.execute("sh " .. shq(fetch_sh) .. " get " .. shq(u) .. " " .. shq(tmp) .. " "
+          .. shq(pidf) .. " " .. shq(rcf) .. " " .. maxt .. " >/dev/null 2>&1")
+        local rcs = read_head(rcf, 16)
+        rc = tonumber(rcs:match("%d+") or "1")
+        if rc == 0 and fsize(tmp) > 0 then break end
+        tried[#tried + 1] = (i == 1 and "" or (u:match("^https?://([^/]+)") .. ": ")) .. "rc=" .. tostring(rc)
+          .. (CURL[rc] and (" " .. CURL[rc]) or "")
+        if rc == 143 or rc == 137 then break end
+      end
+      req.err_detail = table.concat(tried, "; ")
     end
     os.remove(rcf); os.remove(pidf)
     local size = fsize(tmp)
     local okres = (rc == 0 and size > 0)
-    local reason = okres and "" or ("rc=" .. tostring(rc))
+    local reason = okres and "" or (req.err_detail and req.err_detail ~= "" and req.err_detail or ("rc=" .. tostring(rc)))
     if okres and (req.kind == "cover" or req.kind == "cover_all") then
       local h = read_head(tmp, 12)
       local is_png = h:sub(1, 8) == "\137PNG\r\n\26\n"

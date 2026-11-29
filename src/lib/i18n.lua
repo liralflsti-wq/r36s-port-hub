@@ -1,5 +1,5 @@
 -- =============================================================================
---  Traducao centralizada (pt-BR, en, ru)
+--  Traducao centralizada (pt-BR, en, es)
 --  O texto em portugues e a chave. Os dicionarios ficam em i18n/<idioma>.lua.
 --    L("texto")  -> traducao no idioma atual (ou o proprio texto)
 --    I.tr(s)     -> usado pelas funcoes de desenho: aceita texto ja traduzido
@@ -12,8 +12,9 @@ local I = { lang = "pt-BR", dicts = {}, rev = {}, rev_up = {}, keys = {}, built 
 I.LANGS = {
   { id = "pt-BR", name = "Português (Brasil)", short = "PORTUGUÊS (BRASIL)", label = "Português", flag = "br" },
   { id = "en", name = "English", short = "ENGLISH", label = "English", flag = "us" },
+  { id = "es", name = "Español", short = "ESPAÑOL", label = "Español", flag = "es" },
 }
-local VALID = { ["pt-BR"] = true, en = true }
+local VALID = { ["pt-BR"] = true, en = true, es = true }
 
 local function load_dict(lang)
   if lang == "pt-BR" then return {} end
@@ -39,13 +40,16 @@ end
 function I.L(s)
   if I.lang == "pt-BR" or type(s) ~= "string" then return s end
   local d = I.dicts[I.lang] or load_dict(I.lang)
-  return d[s] or s
+  if d[s] then return d[s] end
+  -- chave que ainda nao tem traducao no idioma: usa o ingles
+  if I.lang ~= "en" then local e = load_dict("en")[s]; if e then return e end end
+  return s
 end
 
 -- maiusculas com acentos e cirilico (sem depender de ui/gfx)
 local UP = {}
 do
-  local pairs_ = { "áÁ", "àÀ", "âÂ", "ãÃ", "éÉ", "êÊ", "íÍ", "óÓ", "ôÔ", "õÕ", "úÚ", "çÇ", "üÜ", "ёЁ" }
+  local pairs_ = { "áÁ", "àÀ", "âÂ", "ãÃ", "éÉ", "êÊ", "íÍ", "óÓ", "ôÔ", "õÕ", "úÚ", "çÇ", "üÜ", "ñÑ", "ёЁ" }
   for _, p in ipairs(pairs_) do
     local lo, hi = p:match("^([%z\1-\127\194-\244][\128-\191]*)(.*)$")
     UP[lo] = hi
@@ -87,6 +91,9 @@ function I.tr(s)
   if not I.built then build() end
   local d = I.dicts[I.lang] or {}
   if d[s] then return d[s] end                 -- chave em portugues
+  if I.lang ~= "pt-BR" and I.lang ~= "en" and I.keys[s] then
+    local e = load_dict("en")[s]; if e then return e end
+  end
   -- em portugues, um texto que ja e chave fica como esta (ex.: "Download" nao
   -- pode virar "Baixar" so porque as duas tem a mesma traducao em ingles)
   if I.lang == "pt-BR" and I.keys[s] then return s end

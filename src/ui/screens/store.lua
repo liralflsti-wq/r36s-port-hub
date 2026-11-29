@@ -174,6 +174,14 @@ function S:draw_list()
       msg, sub = L("Categoria vazia"), L("Não existem ports disponíveis nesta categoria.")
     else
       msg, sub = L("Nenhum port ainda"), L("Não existem ports disponíveis em ") .. area .. L(".\nEles aparecem aqui quando o catálogo for atualizado (Configurações).")
+      -- catalogo online falhou: mostra o motivo, para o usuario (e o suporte) saber o que houve
+      local Catalog = require("core.catalog")
+      if Catalog.remote_state == "failed" then
+        sub = L("O catálogo online não carregou") .. (Catalog.remote_error ~= "" and (" (" .. Catalog.remote_error .. ")") or "")
+          .. L(".\nConfira o Wi-Fi e a data e hora do console (data errada bloqueia a conexão segura).\nY tenta de novo. O registro fica em r36sporthub/log.txt.")
+      elseif Catalog.remote_state == "loading" then
+        sub = L("Carregando o catálogo online...")
+      end
     end
     G.text(T.f.pix16, U.upper(msg), LIST_X, LIST_Y + 130, T.c.dim, "center", T.W - 24)
     G.text(T.f.body, sub, LIST_X + 20, LIST_Y + 162, T.c.faint, "center", T.W - 64)

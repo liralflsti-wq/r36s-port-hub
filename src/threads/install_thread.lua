@@ -96,10 +96,15 @@ local function lower(s) return (s or ""):lower() end
 local function find_7z()
   local cands = {}
   if job.sevenzip and job.sevenzip ~= "" then cands[#cands + 1] = job.sevenzip end
-  local tmpbin = "/tmp/r36sporthub-7zzs"
   if job.bundled_7z and sh("test -f " .. shq(job.bundled_7z)) then
-    sh("cp -f " .. shq(job.bundled_7z) .. " " .. shq(tmpbin) .. " 2>/dev/null && chmod 755 " .. shq(tmpbin))
-    cands[#cands + 1] = tmpbin
+    -- /tmp pode ser "noexec" em alguns sistemas: tenta tambem a pasta do usuario
+    local home = os.getenv("HOME")
+    for _, d in ipairs({ "/tmp", "/dev/shm", home and (home .. "/.cache") or nil }) do
+      local tmpbin = d .. "/r36sporthub-7zzs"
+      sh("mkdir -p " .. shq(d) .. " 2>/dev/null; cp -f " .. shq(job.bundled_7z) .. " " .. shq(tmpbin) .. " 2>/dev/null && chmod 755 " .. shq(tmpbin))
+      cands[#cands + 1] = tmpbin
+    end
+    cands[#cands + 1] = job.bundled_7z
   end
   for _, n in ipairs({ "7zz", "7zzs", "7z", "7za" }) do
     local pth = capture("command -v " .. n .. " 2>/dev/null"):match("^(%S+)")
@@ -384,6 +389,15 @@ local function run()
   -- ZIP com senha ou dividido em partes: o 7-Zip (incluso no hub) cuida, como
   -- no PC. O unzip nao abre ZIP dividido nem testa varias senhas.
   local zip_pw = false
+  if fmt == "zip" and not job.multipart then
+    -- unzip ausente ou limitado (o do BusyBox, comum no ROCKNIX, muOS e
+    -- Knulli, nao lista com -Z1 nem abre ZIP64): usa o 7-Zip incluso
+    local full_unzip = sh("command -v unzip >/dev/null 2>&1") and sh("unzip -Z1 " .. shq(ZIP) .. " >/dev/null 2>&1")
+    if not full_unzip and find_7z() then
+      log("unzip ausente ou limitado (BusyBox?): extraindo o ZIP com o 7-Zip")
+      fmt = "zip7"
+    end
+  end
   if fmt == "zip" then
     if job.multipart then
       if find_7z() then fmt = "zip7" else return fail("no_extractor", "ZIP") end
@@ -454,7 +468,15 @@ local function run()
     if code == nil or code > 1 then
       local detail = errlines[1] or (L("codigo ") .. tostring(code))
       if code == 50 then return fail("no_space", "") end
-      return fail("bad_zip", detail)
+      -- antes de dizer que esta corrompido, tenta de novo com o 7-Zip
+      if find_7z() then
+        log("unzip falhou (" .. tostring(detail) .. "); tentando com o 7-Zip")
+        sh("rm -rf " .. shq(STAGE) .. " && mkdir -p " .. shq(STAGE))
+        local ok7 = extract_7z("zip")
+        if not ok7 then return false end
+      else
+        return fail("bad_zip", detail)
+      end
     end
   elseif fmt == "tar" then
     -- TAR (.tar, .tar.gz, .tar.xz, .tar.bz2): o tar do sistema

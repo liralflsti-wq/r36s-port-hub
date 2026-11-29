@@ -55,6 +55,8 @@ C.BIOS_URL = "https://archive.org/download/bios-r-36s/Bios%20r36s.rar"
 -- Pastas (definidas pelo launcher .sh; os valores padrao servem para o R36S)
 C.PORTS_DIR = os.getenv("PORTHUB_PORTS_DIR") or "/roms/ports"
 C.APP_DIR = os.getenv("PORTHUB_DIR") or (C.PORTS_DIR .. "/r36sporthub")
+-- pasta de ports detectada pelo launcher (antes da escolha manual)
+C.PORTS_AUTO = os.getenv("PORTHUB_PORTS_AUTO") or C.PORTS_DIR
 C.TMP_DIR = C.APP_DIR .. "/tmp"          -- mesma particao de /roms/ports (mover = instantaneo)
 C.FETCH_SH = C.APP_DIR .. "/bin/fetch.sh"
 

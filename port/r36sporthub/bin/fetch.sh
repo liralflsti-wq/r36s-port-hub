@@ -117,5 +117,16 @@ while [ $ATTEMPT -lt 4 ]; do
   break
 done
 
+# curl falhou de um jeito que nao e de rede (versao antiga, opcao nao
+# suportada...): uma ultima tentativa com o wget, se existir
+if [ $RC -ne 0 ] && [ $RC -ne 143 ] && [ $RC -ne 137 ] && [ $RC -ne 130 ] && have curl && have wget; then
+  echo "[fetch] curl falhou ($RC); tentando com o wget" >&2
+  rm -f "$OUTFILE"
+  wget -q -T 30 --no-check-certificate -U "$UA" -O "$OUTFILE" "$URL" &
+  CPID=$!
+  echo "$CPID" > "$PIDFILE"
+  wait "$CPID" && RC=0
+fi
+
 echo "$RC" > "$RCFILE"
 exit "$RC"

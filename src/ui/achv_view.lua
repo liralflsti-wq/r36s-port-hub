@@ -222,7 +222,7 @@ function AV.draw(def, t, date)
   -- nome, raridade e data embaixo
   local by = T.H - 104
   local name = I18N.tr(def.name)
-  local tag = string.upper(I18N.tr(R.name))
+  local tag = I18N.upper(I18N.tr(R.name))
   local tw = T.f.pix8:getWidth(tag) + 14
   lg.setColor(0.08, 0.07, 0.10, 1)
   lg.rectangle("fill", T.W / 2 - tw / 2, by, tw, 15, 7, 7)

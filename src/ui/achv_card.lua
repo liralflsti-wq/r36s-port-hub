@@ -257,7 +257,7 @@ function AC.card(def, x, y, w, h, o)
     lg.rectangle("line", ax + 0.5, ay + 0.5, aw - 1, ah - 1, 3, 3)
   end
   -- faixa da raridade (no pe da arte; a bloqueada nao mostra)
-  local rname = locked and "" or string.upper(I18N.tr(R.name))
+  local rname = locked and "" or I18N.upper(I18N.tr(R.name))
   local rw = T.f.pix8:getWidth(rname) + 12
   local rx, ry = x + (w - rw) / 2, ay + ah - 7
   if not locked then

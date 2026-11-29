@@ -124,7 +124,7 @@ function P.draw()
   local bo = k_out
   if bk > 0 then
     local R = require("core.achievements").rarity(def)
-    local head = I18N.tr(L("CONQUISTA DESBLOQUEADA")) .. "  ·  " .. string.upper(I18N.tr(R.name))
+    local head = I18N.tr(L("CONQUISTA DESBLOQUEADA")) .. "  ·  " .. I18N.upper(I18N.tr(R.name))
     local name = I18N.tr(def.name)
     local nf = T.f.bodyb
     local bw = math.max(T.f.pix8:getWidth(head), nf:getWidth(name)) + 64

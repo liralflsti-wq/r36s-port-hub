@@ -1,6 +1,6 @@
 # Idiomas (pt-BR, English)
 
-O R36S PORT HUB funciona em dois idiomas: **Português (Brasil)** e **English**. O russo foi removido na 0.5.5: quem estava em russo passa automaticamente para o inglês.
+O R36S PORT HUB funciona em três idiomas: **Português (Brasil)**, **English** e **Español** (desde a 0.5.5). O russo foi removido na 0.5.5: quem estava em russo passa automaticamente para o inglês. Texto sem tradução em espanhol aparece em inglês.
 
 ## Inicialização
 
@@ -47,6 +47,7 @@ music=1
 |---|---|
 | `src/lib/i18n.lua` | Idioma atual, lista de idiomas, `L()` e `tr()`, além do índice reverso |
 | `src/i18n/en.lua` | Dicionário inglês: `["texto em português"] = "tradução"` |
+| `src/i18n/es.lua` | Dicionário espanhol, com as mesmas chaves |
 | `src/core/prefs.lua` | Leitura e gravação de `settings.txt` |
 
 - **A chave é o próprio texto em português.**

@@ -321,6 +321,10 @@ function X.downloads_rows(dl_status)
             .. L("\n\nPara adicionar uma senha, escreva uma por linha no arquivo:\n") .. AR.file()
             .. L("\n\nDá para editar pelo FTP, pelo Gerenciador de arquivos do PC ou com o cartão SD no PC.") })
       end },
+    { kind = "action", label = L("Pasta dos ports"),
+      desc = L("Onde o hub procura e instala os ports. O automático serve no ArkOS e no dArkOS; em outros sistemas (muOS, Knulli, ROCKNIX), se a Central não mostrar os ports ou instalar no lugar errado, escolha a pasta certa aqui."),
+      value = function() return require("config").PORTS_DIR end,
+      on_a = function() App.push("portsdir") end },
     { kind = "action", label = L("Central de Downloads"),
       desc = L("Downloads, extrações e instalações feitos pelo hub aparecem aqui, com progresso, velocidade e tamanho reais.\nPressione START em qualquer tela para voltar a esta central."),
       value = dl_status, on_a = function() App.open_downloads(true) end },
