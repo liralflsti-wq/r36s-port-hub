@@ -1,7 +1,7 @@
 {
   "catalog_version": 1,
   "title": "R36S PORT HUB - ports (R36S)",
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "categories": [
     {
       "id": "acao",
@@ -1286,6 +1286,23 @@
       "requires_files": false,
       "featured": false,
       "added": "2026-11-29"
+    },
+    {
+      "id": "space-impact-colecao",
+      "name": "Coleção Space Impact (PT-BR)",
+      "short": "Coleção de shoot 'em up clássico da Nokia.",
+      "description": "Port para R36S.\n\nColeção de jogos Space Impact em português brasileiro.\n\nAviso: o R36S PORT HUB não é o desenvolvedor deste jogo nem deste port e não hospeda nenhum arquivo. Apenas organizamos links de download já disponíveis publicamente. Todos os direitos pertencem aos seus criadores e editoras.",
+      "category": "tiro",
+      "section": "games",
+      "version": "1.0",
+      "size_bytes": 5392386,
+      "size_label": "5.1 MB",
+      "download_url": "https://archive.org/download/space-impact-colecao-r-36-s-pt-br/Space-Impact-Colecao-R36S-PT-BR.zip",
+      "cover": "https://archive.org/download/space-impact-colecao-r-36-s-pt-br/Cole%C3%A7%C3%A3o%20Space%20Impact%20em%20%C3%B3rbita%20verde.png",
+      "author": "Créditos aos autores originais",
+      "requires_files": false,
+      "featured": false,
+      "added": "2026-11-30"
     }
   ]
 }
