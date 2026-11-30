@@ -1,8 +1,7 @@
 -- =============================================================================
 --  Animacoes do drone assistente (por peca, procedural, com transicao suave)
 --  Pecas: root, body, head, visor, eye_l/r, ear_l/r, antenna_tip, halo,
---         thruster, chest, hand_l/r (as maos flutuam soltas), finger_l/r
---         (dedo indicador: escondido, so aparece quando o drone aponta)
+--         thruster, chest, hand_l/r (as maos flutuam soltas)
 --  Animacoes: idle, talk, wave, point, point_up, present, nod, shake, shrug,
 --             cheer, think, alert, happy, sleep
 --  Os gestos usam antecipacao (recuo antes do movimento), passam um pouco do
@@ -136,19 +135,17 @@ function POSES.wave(P, t)
   P.eyes_happy = up > 0.5
 end
 
--- aponta para o conteudo da tela (o drone fica no canto direito: aponta
--- para cima e para a esquerda com a mao esquerda, com o dedo esticado)
+-- aponta para o conteudo da tela (o drone fica no canto direito): estica o
+-- braco esquerdo para cima e para a esquerda e da dois toquinhos no ar
 function POSES.point(P, t)
   POSES.idle(P, t * 0.6)
   local up = antic(t, 0.12, 0.38, 0.25)
   local tap = pulse(t, 0.62, 0.18) + pulse(t, 0.86, 0.18)
-  add(P, "hand_l", "tx", 0.12 * up - 0.02 * tap)
-  add(P, "hand_l", "ty", 0.24 * up + 0.015 * tap)
-  add(P, "hand_l", "tz", 0.1 * up + 0.04 * tap)
-  add(P, "hand_l", "rz", 0.95 * up)
-  add(P, "hand_l", "rx", -0.35 * up)
-  q(P, "finger_l").sy = ease((t - 0.18) / 0.2)
-  P.fing_l = true
+  add(P, "hand_l", "tx", -0.03 * up - 0.03 * tap)
+  add(P, "hand_l", "ty", 0.2 * up + 0.015 * tap)
+  add(P, "hand_l", "tz", 0.06 * up + 0.03 * tap)
+  add(P, "hand_l", "rz", 1.2 * up)
+  add(P, "hand_l", "rx", -0.2 * up)
   add(P, "root", "ry", -0.1 * up)
   add(P, "body", "rz", 0.06 * up)
   add(P, "head", "ry", -0.3 * ease(t / 0.35))
@@ -166,8 +163,6 @@ function POSES.point_up(P, t)
   add(P, "hand_r", "ty", 0.4 * up + 0.03 * tap)
   add(P, "hand_r", "tz", 0.14 * up)
   add(P, "hand_r", "rz", 0.12 * up)
-  q(P, "finger_r").sy = ease((t - 0.15) / 0.2)
-  P.fing_r = true
   add(P, "head", "rx", -0.16 * ease(t / 0.3))
   add(P, "body", "rz", -0.03 * up)
   P.eyes_look = { 0.004, 0.02 * ease(t / 0.25) }
@@ -288,17 +283,12 @@ local function blend(a, b, k)
     for _, f in ipairs(FIELDS) do r[f] = (qa[f] or 0) * (1 - k) + (qb[f] or 0) * k end
     if qa.s or qb.s then r.s = (qa.s or 1) * (1 - k) + (qb.s or 1) * k end
     for _, f in ipairs({ "sx", "sy", "sz" }) do
-      if qa[f] or qb[f] then
-        local d = (n:find("^finger_") and 0) or 1    -- dedo recolhido = 0
-        r[f] = (qa[f] or d) * (1 - k) + (qb[f] or d) * k
-      end
+      if qa[f] or qb[f] then r[f] = (qa[f] or 1) * (1 - k) + (qb[f] or 1) * k end
     end
     out[n] = r
   end
   local src = k < 0.5 and a or b
   for _, f in ipairs({ "eyes_happy", "eyes_closed", "alert", "talking", "dim" }) do out[f] = src[f] end
-  out.fing_l = a.fing_l or b.fing_l
-  out.fing_r = a.fing_r or b.fing_r
   local la, lb = a.eyes_look or { 0, 0 }, b.eyes_look or { 0, 0 }
   out.eyes_look = { la[1] * (1 - k) + lb[1] * k, la[2] * (1 - k) + lb[2] * k }
   return out
@@ -326,11 +316,6 @@ function Anim.pose(c, animate)
     local at = q(P, "antenna_tip")
     at.s = (at.s or 1) * (1 + 0.15 * sin(c.time * 3))
     if c.blink_t and not P.eyes_happy then P.eyes_closed = true end
-  end
-  -- dedos: so aparecem durante o gesto de apontar
-  for side, f in pairs({ l = "finger_l", r = "finger_r" }) do
-    local x = q(P, f)
-    if not P["fing_" .. side] or (x.sy or 0) < 0.03 then x.hide = true end
   end
   local look = P.eyes_look or { 0, 0 }
   if not P.eyes_look and c.glance and animate ~= false then look = { c.glance[1], c.glance[2] } end

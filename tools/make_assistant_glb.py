@@ -278,10 +278,6 @@ def drone():
         m.add(n, xform(cyl(16), (0.065, 0.035, 0.06), t=(sx * 0.44, 0.34, 0.06)), NAVY)
         m.part("handglow_" + side, n, (sx * 0.44, 0.355, 0.06), emissive=True)
         m.add("handglow_" + side, xform(torus(0.066, 0.006, 20, 4), 1, t=(sx * 0.44, 0.37, 0.06)), CYAN)
-        # dedo indicador (escondido; a animacao "point" estica ele a partir da base)
-        f = m.part("finger_" + side, n, (sx * 0.44, 0.52, 0.085), smooth=True, gloss=0.8)
-        m.add(f, xform(ico(2), (0.026, 0.075, 0.026), t=(sx * 0.44, 0.585, 0.085)), WHITE)
-        m.add(f, xform(ico(1), (0.02, 0.02, 0.02), t=(sx * 0.44, 0.655, 0.085)), CYAN)
     return m
 
 if __name__ == "__main__":
