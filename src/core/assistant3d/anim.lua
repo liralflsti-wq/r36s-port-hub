@@ -317,6 +317,13 @@ function Anim.pose(c, animate)
     at.s = (at.s or 1) * (1 + 0.15 * sin(c.time * 3))
     if c.blink_t and not P.eyes_happy then P.eyes_closed = true end
   end
+  -- punho: com a mao baixa, o punho fica para cima e a mao pendurada; quando
+  -- a mao sobe num gesto, o punho gira para baixo (mao "de pe")
+  for _, h in ipairs({ "hand_l", "hand_r" }) do
+    local x = q(P, h)
+    local raise = ease(((x.ty or 0) - 0.02) / 0.16)
+    x.rx = (x.rx or 0) + pi * (1 - raise)
+  end
   local look = P.eyes_look or { 0, 0 }
   if not P.eyes_look and c.glance and animate ~= false then look = { c.glance[1], c.glance[2] } end
   local talk = P.talking and (0.75 + 0.25 * abs(sin((c.time or 0) * 11))) or 1
