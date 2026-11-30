@@ -13,8 +13,13 @@ local D = require("core.display")
 local L = I18N.L
 
 local S = {}
+
+-- teste automatico do primeiro acesso terminou (mantida ou recusada): segue
+local function finish_auto(self)
+  if self.p and self.p.done then self.p.done() end
+end
 local CONFIRM_SECS = 15
-local ROW_H, VISIBLE = 32, 7
+local ROW_H, VISIBLE = 32, 6
 
 function S:enter(p)
   self.p = p or {}
@@ -26,8 +31,17 @@ function S:enter(p)
     self.items[#self.items + 1] = { key = "auto", w = nil,
       label = L("Automática"), sub = D.key(D.detected.w, D.detected.h) }
   end
-  for _, r in ipairs(D.LIST) do
-    self.items[#self.items + 1] = { key = D.key(r[1], r[2]), w = r[1], h = r[2], label = D.key(r[1], r[2]) }
+  local list, seen = {}, {}
+  for _, r in ipairs(D.LIST) do list[#list + 1] = { r[1], r[2] } end
+  local dv = D.device
+  if dv and dv.w then list[#list + 1] = { dv.w, dv.h } end   -- tela do console, se nao estiver na lista
+  table.sort(list, function(a, b) return a[1] * a[2] < b[1] * b[2] or (a[1] * a[2] == b[1] * b[2] and a[1] < b[1]) end)
+  for _, r in ipairs(list) do
+    local k = D.key(r[1], r[2])
+    if not seen[k] then
+      seen[k] = true
+      self.items[#self.items + 1] = { key = k, w = r[1], h = r[2], label = k }
+    end
   end
   self.sel, self.top = 1, 1
   local saved = D.saved() or "auto"
@@ -36,6 +50,14 @@ function S:enter(p)
     if it.key == saved or (saved == "auto" and not D.detected and it.w == cw and it.h == ch) then self.sel = i end
   end
   self:scroll()
+  -- primeiro acesso com console reconhecido: ja testa a tela do console
+  self.auto = self.p.auto_try
+  if self.auto then
+    for i, it in ipairs(self.items) do
+      if it.key == self.auto then self.sel = i; self:scroll(); self:try(it); break end
+    end
+    if self.auto and not self.confirm then self.auto = nil; finish_auto(self) end
+  end
 end
 
 function S:scroll()
@@ -54,6 +76,7 @@ function S:revert(msg)
   Prefs.set("resolution_try", nil)
   D.apply_key(old)
   App.toast(I18N.tr(msg or L("Resolução anterior restaurada.")), "warn")
+  if self.auto then self.auto = nil; finish_auto(self) end
 end
 
 function S:keep()
@@ -62,6 +85,7 @@ function S:keep()
   Prefs.set("resolution", k)
   Prefs.set("resolution_try", nil)
   App.toast(I18N.tr(L("Resolução salva.")), "ok")
+  if self.auto then self.auto = nil; finish_auto(self); return end
   if self.first then finish(self) end
 end
 
@@ -104,6 +128,12 @@ function S:draw()
     G.text_fit(T.f.small, I18N.tr(L("Tela reconhecida: ")) .. D.key(D.detected.w, D.detected.h), 16, y, T.W - 32, T.c.text)
     y = y + 18
   end
+  local dv = D.device
+  if dv and dv.name then
+    local txt = I18N.tr(L("Console reconhecido: ")) .. dv.name .. "  •  " .. I18N.tr(L("tela de ")) .. D.key(dv.w, dv.h)
+    G.text_fit(T.f.small, txt, 16, y, T.W - 32, T.c.text)
+    y = y + 18
+  end
   G.text_fit(T.f.small, I18N.tr(L("Em uso agora: ")) .. D.key(cw, ch) ..
     "   •   " .. I18N.tr(L("A interface continua em 640x480 e é ampliada para a tela.")), 16, y, T.W - 32, T.c.faint)
   y = y + 24
@@ -126,7 +156,11 @@ function S:draw()
     end
     local chosen = (saved == it.key) or (saved == nil and it.key == "auto")
     if chosen then tag(I18N.tr(L("ESCOLHIDA")), T.c.green) end
-    if D.detected and it.w == D.detected.w and it.h == D.detected.h then tag(I18N.tr(L("RECONHECIDA")), T.c.accent2 or T.c.accent) end
+    if D.device and D.device.w and it.w == D.device.w and it.h == D.device.h then
+      tag(I18N.tr(L("DO CONSOLE")), T.c.accent2 or T.c.accent)
+    elseif D.detected and it.w == D.detected.w and it.h == D.detected.h then
+      tag(I18N.tr(L("RECONHECIDA")), T.c.accent2 or T.c.accent)
+    end
   end
   if #self.items > VISIBLE then
     local bh = VISIBLE * ROW_H - 4

@@ -34,13 +34,81 @@ function D.parse(s)
   if valid(w, h) then return w, h end
 end
 
---- reconhece as dimensoes da tela (sistema de video e, se falhar, o framebuffer)
+-- consoles conhecidos fora da base de placas (data/console_signatures.json):
+-- trecho do nome do aparelho (Device Tree, minusculo, sem espacos) -> tela.
+-- A ordem importa: os nomes mais especificos vem antes.
+D.KNOWN = {
+  { "rgcubexx", "Anbernic RG CubeXX", 720, 720 }, { "rgcube", "Anbernic RG Cube", 720, 720 },
+  { "rg34xx", "Anbernic RG34XX", 720, 480 }, { "rg28xx", "Anbernic RG28XX", 640, 480 },
+  { "rg35xx", "Anbernic RG35XX", 640, 480 }, { "rg40xxv", "Anbernic RG40XX V", 640, 480 },
+  { "rg40xx", "Anbernic RG40XX", 640, 480 }, { "rg353", "Anbernic RG353", 640, 480 },
+  { "rg503", "Anbernic RG503", 960, 544 }, { "rg351mp", "Anbernic RG351MP", 640, 480 },
+  { "rg351v", "Anbernic RG351V", 640, 480 }, { "rg351", "Anbernic RG351P/M", 480, 320 },
+  { "rg552", "Anbernic RG552", 1920, 1152 },
+  { "rgb10max3", "Powkiddy RGB10 Max 3", 1280, 720 }, { "rgb10max2", "Powkiddy RGB10 Max 2", 854, 480 },
+  { "rgb20sx", "Powkiddy RGB20SX", 720, 720 }, { "rgb20pro", "Powkiddy RGB20 Pro", 1024, 768 },
+  { "rgb20s", "Powkiddy RGB20S", 640, 480 }, { "rgb30", "Powkiddy RGB30", 720, 720 },
+  { "rk2023", "Powkiddy RK2023", 640, 480 }, { "x55", "Powkiddy X55", 1280, 720 },
+  { "r36hpromax", "R36H ProMax", 1024, 768 }, { "r36max2", "R36 Max 2", 1024, 768 },
+  { "r36max", "R36 Max", 720, 720 }, { "r36ultrax", "R36 Ultra X", 1024, 768 },
+  { "r36ultra", "R36 Ultra", 720, 720 }, { "r36h", "R36H", 640, 480 }, { "r36s", "R36S", 640, 480 },
+  { "tg5040", "TrimUI Smart Pro", 1280, 720 }, { "tg3040", "TrimUI Brick", 1024, 768 },
+  { "odroidgo3", "ODROID-GO Super", 854, 480 }, { "odroidgo2", "ODROID-GO Advance", 480, 320 },
+}
+
+local function read_dt(name)
+  for _, base in ipairs({ "/proc/device-tree/", "/sys/firmware/devicetree/base/" }) do
+    local s = U.read_file(base .. name)
+    if s and s ~= "" then return (s:gsub("%z", " "):gsub("%s+$", "")) end
+  end
+end
+
+--- reconhece o console pelo nome no Device Tree: primeiro na base de placas
+--- do hub (nome exato), depois pela lista de consoles conhecidos
+function D.identify()
+  D.device = nil
+  local model = os.getenv("PORTHUB_DT_MODEL") or read_dt("model")   -- env: testes
+  if not model or model == "" then return nil end
+  local okj, json = pcall(require, "lib.json")
+  local okr, raw = pcall(love.filesystem.read, "data/console_signatures.json")
+  local db = okj and okr and raw and json.decode(raw) or nil
+  for _, b in ipairs(db and db.boards or {}) do
+    if b.match and b.match.model == model and b.resolution then
+      local w, h = D.parse(b.resolution)
+      if w then
+        if h > w then w, h = h, w end   -- painel em pe: o sistema gira a imagem
+        D.device = { name = b.name, model = model, w = w, h = h }
+        return D.device
+      end
+    end
+  end
+  local key = model:lower():gsub("[%s%-_]", "")
+  local compat = (read_dt("compatible") or ""):lower():gsub("[%s%-_]", "")
+  for _, k in ipairs(D.KNOWN) do
+    if key:find(k[1], 1, true) or compat:find(k[1], 1, true) then
+      D.device = { name = k[2], model = model, w = k[3], h = k[4] }
+      return D.device
+    end
+  end
+  D.device = { model = model }   -- nome lido, mas tela desconhecida
+  return D.device
+end
+
+--- reconhece as dimensoes da tela: o modo de video atual (sistema) e, se
+--- falhar, a tela do console reconhecido e o framebuffer
 function D.detect()
   D.detected = nil
+  pcall(D.identify)
   if os.getenv("PORTHUB_RES_UNKNOWN") then return nil end   -- testes
   local ok, w, h = pcall(love.window.getDesktopDimensions)
+  if os.getenv("PORTHUB_SDL_FAIL") then ok = false end          -- testes
   if ok and valid(w, h) then
     D.detected = { w = w, h = h, src = "SDL" }
+    return D.detected
+  end
+  local dv = D.device
+  if dv and dv.w then
+    D.detected = { w = dv.w, h = dv.h, src = "device" }
     return D.detected
   end
   local s = U.read_file("/sys/class/graphics/fb0/virtual_size")
@@ -77,6 +145,9 @@ end
 function D.apply(w, h)
   local windowed = os.getenv("PORTHUB_WINDOWED") ~= nil
   local ok, res
+  if not w and D.detected and D.detected.src == "device" then
+    w, h = D.detected.w, D.detected.h
+  end
   if not w then
     if windowed then
       ok, res = pcall(love.window.setMode, 640, 480, { fullscreen = false, vsync = 1 })
@@ -122,6 +193,18 @@ function D.boot()
   end
   local saved = D.saved()
   local w, h = D.parse(saved)
+  -- o sistema nao informou a tela, mas o console foi reconhecido: usa a tela
+  -- do modelo (se o sistema recusar, fica como esta)
+  if not saved and D.detected and D.detected.src == "device" then
+    local cw, ch = love.graphics.getDimensions()
+    if cw ~= D.detected.w or ch ~= D.detected.h then
+      if D.apply(D.detected.w, D.detected.h) then
+        U.log("Resolução do console reconhecido aplicada:", D.device and D.device.name, D.key(D.detected.w, D.detected.h))
+      else
+        U.log("Resolução do console reconhecido recusada:", D.key(D.detected.w, D.detected.h))
+      end
+    end
+  end
   if w then
     local cw, ch = love.graphics.getDimensions()
     if cw ~= w or ch ~= h then
@@ -133,6 +216,17 @@ function D.boot()
     end
   end
   D.refresh_canvas()
+end
+
+--- primeiro acesso: o console foi reconhecido, mas o sistema esta numa
+--- resolucao diferente da tela do modelo -> testar a do console (com volta
+--- automatica se a imagem nao ficar certa)
+function D.console_res_to_test()
+  local dv = D.device
+  if D.saved() or not (dv and dv.w) or not D.detected then return nil end
+  local cw, ch = love.graphics.getDimensions()
+  if cw == dv.w and ch == dv.h then return nil end
+  return D.key(dv.w, dv.h)
 end
 
 --- a tela nao foi reconhecida e o usuario ainda nao escolheu uma resolucao

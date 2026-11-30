@@ -4339,4 +4339,7 @@ return {
   ["Voltar à anterior"] = "Revert",
   ["Testar"] = "Test",
   ["Resolução de saída da tela. O hub reconhece a tela sozinho; escolha outra só se a imagem ficar cortada, esticada ou pequena. A testa a resolução: se o console não aceitar ou você não confirmar em 15 s, a anterior volta."] = "Screen output resolution. The hub recognizes the screen by itself; choose another only if the picture looks cropped, stretched or small. A tests the resolution: if the console does not accept it or you do not confirm within 15 s, the previous one comes back.",
+  ["Console reconhecido: "] = "Console recognized: ",
+  ["tela de "] = "screen ",
+  ["DO CONSOLE"] = "CONSOLE",
 }

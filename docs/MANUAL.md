@@ -679,7 +679,7 @@ Se a Central abrir vazia ("Catálogo embutido • 0 ports"), o hub tentou baixar
 
 ## Resolução da tela
 
-No primeiro acesso o hub reconhece o tamanho da tela sozinho. Se não conseguir, logo depois do idioma ele avisa que não foi possível reconhecer as dimensões da tela e pede para escolher uma resolução.
+No primeiro acesso o hub reconhece o console (R36S e clones, R36H, R36 Ultra, R36 Max, Anbernic RG CubeXX e RG35XX/40XX, Powkiddy X55/RGB30/RGB20SX e outros) e usa a tela dele. Se a tela atual for diferente da tela do console, ele testa a do console e pede confirmação (sem resposta em 15 s, volta). Se não reconhecer nada, logo depois do idioma ele avisa que não foi possível reconhecer as dimensões da tela e pede para escolher uma resolução.
 
 Para trocar depois: **Configurações → Aparência e personalização → Resolução da tela**.
 

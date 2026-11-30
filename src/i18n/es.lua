@@ -4331,4 +4331,7 @@ return {
   ["Voltar à anterior"] = "Volver a la anterior",
   ["Testar"] = "Probar",
   ["Resolução de saída da tela. O hub reconhece a tela sozinho; escolha outra só se a imagem ficar cortada, esticada ou pequena. A testa a resolução: se o console não aceitar ou você não confirmar em 15 s, a anterior volta."] = "Resolución de salida de la pantalla. El hub reconoce la pantalla solo; elige otra solo si la imagen se ve recortada, estirada o pequeña. A prueba la resolución: si la consola no la acepta o no confirmas en 15 s, vuelve la anterior.",
+  ["Console reconhecido: "] = "Consola reconocida: ",
+  ["tela de "] = "pantalla de ",
+  ["DO CONSOLE"] = "DE LA CONSOLA",
 }

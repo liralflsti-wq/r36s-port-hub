@@ -876,8 +876,12 @@ function App.after_language()
   local function ask_name() Ach.ask_name(true, ask_birthday) end
   -- tela nao reconhecida: escolher a resolucao antes de seguir
   local okd, D = pcall(require, "core.display")
+  local try_k = okd and D.console_res_to_test() or nil
   if okd and D.needs_choice() then
     App.push("resolution", { first = true, done = ask_name })
+  elseif try_k then
+    -- console reconhecido com tela diferente da atual: testa a tela do console
+    App.push("resolution", { first = true, auto_try = try_k, done = ask_name })
   else
     ask_name()
   end
