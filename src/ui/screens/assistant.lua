@@ -39,7 +39,7 @@ end
 function S:update()
   if self.point_at and App.t >= self.point_at then
     self.point_at = nil
-    A.play("point", 1.5)
+    A.play("present", 1.5)
   end
 end
 

@@ -98,10 +98,13 @@ function A.ctl()
   if not ctl then ctl = Anim.new() end
   return ctl
 end
---- toca uma animacao: idle, talk, wave, point, think, alert, happy, sleep
+--- toca uma animacao: idle, talk, wave, point, point_up, present, nod, shake,
+--- shrug, cheer, think, alert, happy, sleep
 function A.play(name, dur) Anim.play(A.ctl(), name, dur) end
 
-local MOOD_ANIM = { happy = { "happy", 1.8 }, alert = { "alert", 2.2 }, wave = { "wave", 2.2 }, think = { "think", 1.2 } }
+local MOOD_ANIM = { happy = { "happy", 1.8 }, alert = { "alert", 2.2 }, wave = { "wave", 2.2 }, think = { "think", 1.2 },
+  cheer = { "cheer", 1.6 }, show = { "present", 1.5 }, point = { "point", 1.7 }, up = { "point_up", 1.5 },
+  yes = { "nod", 1.2 }, no = { "shake", 1.1 }, shrug = { "shrug", 1.6 } }
 
 function A.say(text, mood, dur)
   if not text or text == "" then return end
@@ -111,7 +114,9 @@ function A.say(text, mood, dur)
   -- ser trocadas pelo comentario de tela
   if dur >= 7 then A.hold = ((App and App.t) or 0) + 4 end
   A.mood, A.mood_t = mood or "talk", dur
-  local a = MOOD_ANIM[mood or ""]
+  local m = mood
+  if m == "happy" and math.random() < 0.45 then m = "cheer" end   -- comemora de jeitos diferentes
+  local a = MOOD_ANIM[m or ""]
   if a then A.play(a[1], a[2]) end
 end
 
@@ -185,7 +190,7 @@ function A.event(kind, a, b)
     elseif (s.secs or 0) < 300 then
       msg = string.format(tr(pick({ L("Partida rápida de %s: %s. Deu para aquecer os dedos?"),
         L("%s por %s. Só uma passadinha, né?") })), name, dur)
-      mood = "talk"
+      mood = "shrug"
     else
       msg = string.format(tr(pick({ L("Você jogou %s por %s. Mandou bem!"), L("%s por %s. Tô curtindo ver você jogar!"),
         L("Boa sessão de %s: %s. Continue assim!") })), name, dur)
@@ -202,11 +207,11 @@ function A.event(kind, a, b)
   elseif kind == "cancel" then
     J().add("cancel", a)
     A.say(string.format(tr(pick({ L("Download de %s cancelado. Nada foi alterado no console."),
-      L("Tudo bem, cancelei %s. O console ficou como estava.") })), a or "?"), "talk", 4)
+      L("Tudo bem, cancelei %s. O console ficou como estava.") })), a or "?"), "yes", 4)
   elseif kind == "uninstall" then
     J().add("uninstall", a)
     local free = App and App.free and require("lib.util").format_bytes(App.free)
-    A.say(string.format(tr(L("%s foi removido do console.")), a or "?") .. (free and (" " .. string.format(tr(L("Agora você tem %s livres.")), free)) or ""), "talk", 5)
+    A.say(string.format(tr(L("%s foi removido do console.")), a or "?") .. (free and (" " .. string.format(tr(L("Agora você tem %s livres.")), free)) or ""), "yes", 5)
   elseif kind == "error" then
     J().add("error", a)
     local tip = K().explain(tostring(a or "") .. " " .. tostring(b or ""))

@@ -359,8 +359,9 @@ local function generic()
   return { tr("Estou de olho. Se precisar, aperte L2."), K().answer("tip").lines[1] }
 end
 
-local GESTURE = { point = { "point", 1.5 }, wave = { "wave", 1.8 }, think = { "think", 1.0 }, happy = { "happy", 1.6 },
-  alert = { "alert", 1.6 }, talk = { "point", 1.2 } }
+local GESTURE = { point = { "point", 1.7 }, wave = { "wave", 1.8 }, think = { "think", 1.0 }, happy = { "happy", 1.6 },
+  alert = { "alert", 1.6 }, talk = { "present", 1.4 }, show = { "present", 1.5 }, up = { "point_up", 1.5 },
+  yes = { "nod", 1.2 }, no = { "shake", 1.1 }, shrug = { "shrug", 1.5 }, cheer = { "cheer", 1.5 } }
 
 function B.on_screen(name, params)
   if not name or name == "assistant" or name == "splash" or name == "disclaimer" or name == "textinput" then return end
@@ -383,7 +384,13 @@ function B.on_screen(name, params)
   B.last_text = text
   A.bubble = nil
   say(text, "talk")
-  local g = GESTURE[gesture or "point"]
+  gesture = gesture or "point"
+  -- variacao: nem todo comentario de tela e um dedo apontando
+  if gesture == "point" then
+    local r = math.random()
+    if r < 0.2 then gesture = "show" elseif r < 0.3 then gesture = "up" end
+  end
+  local g = GESTURE[gesture]
   if g then A.play(g[1], g[2]) end
 end
 
@@ -459,7 +466,7 @@ function B.update(dt)
             L("%s em %s! Tô curtindo, continue assim."), L("Você é incrível: %s jogando %s.") })), PT.format(top.secs), top.name)
         end
         say(line, "talk")
-        A.play(pick({ "think", "point", "wave" }), 1.4)
+        A.play(pick({ "think", "point", "wave", "present", "nod", "point_up" }), 1.5)
       end
     end
   end
