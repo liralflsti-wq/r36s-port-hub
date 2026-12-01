@@ -1,10 +1,10 @@
 {
-  "version": "0.5.5",
-  "version_label": "0.5.5 BETA",
-  "date": "2026-11-29",
+  "version": "0.5.6",
+  "version_label": "0.5.6 BETA",
+  "date": "2026-12-01",
   "url": "https://github.com/liralflsti-wq/r36s-port-hub-catalogo/releases/latest/download/R36S-PORT-HUB-update.zip",
-  "size": 16569164,
-  "sha256": "b387c640a779debae172dccb94957e60545e2fe8ac3ac6bf223ac54faefccd79",
+  "size": 20258253,
+  "sha256": "50fc1c94aa70904f08f09a435069d6098e18fce72c359bc082bcb3f7f99ba5f4",
   "min_version": "0.4",
-  "notes": "Perfil completo, espanhol, conquistas em carrossel, tempo de jogo, fontes, resolução da tela e novo primeiro acesso\n* Primeiro acesso: idioma, nome do perfil, aniversário e depois o aviso importante.\n* Novo idioma: Español. Idiomas: Português (Brasil), English e Español.\n* Meu perfil: foto de perfil (avatares online, só baixa o que você aplicar), aniversário e tempo de jogo com tela própria de ranking.\n* Conquistas em carrossel: carta no centro e painel com nome, descrição, raridade, data e número.\n* Detalhes do port instalado: Iniciar, Desinstalar, Reinstalar e Voltar, com o tempo de jogo do port.\n* Aparência: 6 fontes de texto e escolha da resolução da tela (volta sozinha para a anterior se não for compatível).\n* O hub reconhece o console (R36S, R36H, R36 Ultra, R36 Max, RG CubeXX, RG35XX, X55, RGB30 e outros) e usa a resolução da tela dele.\n* Cartas novas: Feliz aniversário, tempo de jogo (1 h, 10 h e 50 h) e uma carta secreta...\n* Nexo com gestos novos: aponta para a tela, apresenta, comemora, faz sim e não com a cabeça e dá de ombros. Também comenta suas partidas.\n* Escolha da pasta dos ports para outros sistemas (muOS, Knulli, ROCKNIX).\n* Catálogo mais resistente: tenta outros endereços e mostra o motivo quando não carrega.\n* Instalação de ZIP corrigida no Powkiddy X55.\n* Teste de controles: segure B por 3 s para voltar.\n* Mãos do Nexo na posição certa e troca de fala mais rápida."
+  "notes": "Catálogo e downloads corrigidos no ArkOS, BIOS em RAR, volta dos jogos sem tela preta e 20 avatares novos\n* O log do hub registra cada download, com resultado e tempo.\n* Foto de perfil: 20 avatares novos do R36S PORT HUB, sem precisar de internet. As fotos online saíram: quem usava uma escolhe uma foto nova ao abrir o hub.\n* Downloads (catálogo, ports, BIOS, PortMaster) rodam com o ambiente original do sistema: corrige o catálogo vazio em alguns sistemas (ex.: ArkOS4Clone).\n* Catálogo desiste mais rápido quando a conexão trava e tenta de novo só por IPv4; o Diagnóstico mostra quando ainda está tentando.\n* Tela preta com música ao voltar de um jogo da Biblioteca (ex.: R36S Soy Sauce): o hub espera o emulador liberar a tela.\n* Tempo de jogo registrado logo na abertura do hub.\n* Port baixado pela metade (servidor sem tamanho) agora continua o download em vez de dar \"arquivo corrompido\".\n* Gerenciador de BIOS: pacote RAR deixa de ser acusado como danificado quando o 7-Zip do sistema não abre RAR; o hub tenta mais lugares para rodar o próprio 7-Zip."
 }

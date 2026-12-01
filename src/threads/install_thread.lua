@@ -70,7 +70,12 @@ local function cleanup()
   sh("rm -rf " .. shq(WORK) .. " 2>/dev/null")
 end
 
+-- download que terminou "ok" mas bem menor que o catalogo (servidor sem
+-- tamanho): se a extracao falhar, o erro mostrado e "download incompleto"
+local SHORT_DL
+
 local function fail(code, detail)
+  if code == "bad_zip" and SHORT_DL then code, detail = "size_mismatch", SHORT_DL end
   log("ERRO", code, detail or "")
   cleanup()
   send({ t = "error", code = code, detail = detail or "" })
@@ -248,6 +253,7 @@ end
 -- ---------------------------------------------------------------------------
 local function run()
   log("iniciando:", job.name, "->", job.ports_dir)
+  SHORT_DL = nil
 
   -- 0) preparacao -----------------------------------------------------------
   send({ t = "phase", phase = "prepare" })
@@ -293,35 +299,39 @@ local function run()
 
   -- 2) download (em segundo plano, com acompanhamento) ---------------------
   send({ t = "phase", phase = "download", total = expected })
-  os.remove(PART); os.remove(RCF); os.remove(PIDF)
-  sh("sh " .. shq(job.fetch_sh) .. " get " .. shq(job.url) .. " " .. shq(PART) .. " "
-    .. shq(PIDF) .. " " .. shq(RCF) .. " >" .. shq(WORK .. "/fetch.log") .. " 2>&1 &")
+  os.remove(PART)
 
-  local last_push = -1
-  local rc
-  while true do
-    love.timer.sleep(0.25)
-    local s = read_all(RCF)
-    if s and s:match("%d+") then rc = tonumber(s:match("%d+")); break end
-    if check_cancel() then
-      local pid = (read_all(PIDF) or ""):match("%d+")
-      if pid then sh("kill " .. pid .. " 2>/dev/null") end
-      -- espera o script terminar
-      for _ = 1, 40 do
-        love.timer.sleep(0.1)
-        if read_all(RCF) then break end
+  -- uma passada do fetch.sh; com PART ja existente ele retoma (-C -)
+  local function fetch_pass()
+    os.remove(RCF); os.remove(PIDF)
+    sh("sh " .. shq(job.fetch_sh) .. " get " .. shq(job.url) .. " " .. shq(PART) .. " "
+      .. shq(PIDF) .. " " .. shq(RCF) .. " >" .. shq(WORK .. "/fetch.log") .. " 2>&1 &")
+    local last_push = -1
+    while true do
+      love.timer.sleep(0.25)
+      local s = read_all(RCF)
+      if s and s:match("%d+") then return tonumber(s:match("%d+")) end
+      if check_cancel() then
+        local pid = (read_all(PIDF) or ""):match("%d+")
+        if pid then sh("kill " .. pid .. " 2>/dev/null") end
+        -- espera o script terminar
+        for _ = 1, 40 do
+          love.timer.sleep(0.1)
+          if read_all(RCF) then break end
+        end
+        return "cancel"
       end
-      return cancel_done()
-    end
-    local done = fsize(PART) or 0
-    if done ~= last_push then
-      send({ t = "progress", phase = "download", done = done, total = expected })
-      last_push = done
+      local done = fsize(PART) or 0
+      if done ~= last_push then
+        send({ t = "progress", phase = "download", done = done, total = expected })
+        last_push = done
+      end
     end
   end
 
+  local rc = fetch_pass()
+  if rc == "cancel" then return cancel_done() end
   got = fsize(PART) or 0
-  send({ t = "progress", phase = "download", done = got, total = expected })
   if rc ~= 0 then
     local flog = read_all(WORK .. "/fetch.log") or ""
     log("fetch rc=", rc, flog)
@@ -329,6 +339,27 @@ local function run()
     if rc == 127 then return fail("no_curl") end
     if rc == 23 then return fail("no_space", "") end
     return fail("net_error", tostring(rc))
+  end
+
+  -- Servidor sem tamanho (sem Content-Length): se a conexao cai no meio, o
+  -- curl acha que terminou e devolve 0 com o arquivo cortado. Se ficou bem
+  -- abaixo do tamanho do catalogo, retoma de onde parou (ate 3 vezes).
+  if not server_size and catalog_size then
+    for pass = 1, 3 do
+      if got >= catalog_size * 0.95 then break end
+      log(string.format("download parece incompleto (%d de %d bytes); retomando (%d/3)", got, catalog_size, pass))
+      local r = fetch_pass()
+      if r == "cancel" then return cancel_done() end
+      local now = fsize(PART) or 0
+      if r ~= 0 then log("retomada falhou (codigo " .. tostring(r) .. ")"); got = now; break end
+      if now <= got then got = now; break end -- nao avancou
+      got = now
+    end
+  end
+  send({ t = "progress", phase = "download", done = got, total = expected })
+  SHORT_DL = nil
+  if not server_size and catalog_size and got < catalog_size * 0.95 then
+    SHORT_DL = string.format("%d|%d", got, catalog_size)
   end
   end -- fim do download
 

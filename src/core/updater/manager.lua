@@ -29,6 +29,7 @@ function M.tools()
     local av = {}
     for _, f in ipairs({ "zip", "7z", "rar" }) do av[#av + 1] = f .. "=" .. tostring(M.tools_cache[f] and M.tools_cache[f].name) end
     U.log("Atualizações: ferramentas", table.concat(av, " "))
+    if Formats.bundled_status then U.log("Atualizações: 7-Zip do hub", Formats.bundled_status) end
   end
   return M.tools_cache
 end

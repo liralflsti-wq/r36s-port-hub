@@ -323,6 +323,7 @@ local MSG = {
   link = L("O pacote contém links ou arquivos especiais, que não são permitidos: "),
   integrity = L("O pacote está danificado (falhou no teste de integridade)."),
   extract = L("Falha ao extrair o pacote."),
+  rar_codec = L("O 7-Zip deste sistema não consegue extrair este RAR (falta o módulo de RAR). O pacote não está danificado. Ferramenta: "),
   nothing = L("Nenhuma BIOS selecionada."),
   src_changed = L("Um arquivo extraído mudou depois da análise. Analise o pacote de novo: "),
   outside = L("O destino fica fora da pasta permitida: "),

@@ -51,11 +51,16 @@ while true do
   local req = REQ:demand()
   if type(req) == "table" and req.t == "quit" then break end
   if type(req) == "table" and req.url and req.out then
+    req.t0 = os.time()
     local tmp = req.out .. ".tmp"
     local rcf = req.out .. ".rc"
     local pidf = req.out .. ".pid"
     os.remove(tmp); os.remove(rcf)
-    local maxt = req.kind == "catalog" and 60 or 30
+    -- catalogo: 30 s por tentativa, 2 tentativas por endereco (3 enderecos)
+    -- e, no fim, uma tentativa so com IPv4: no maximo uns 4 minutos no pior
+    -- caso, em vez de ficar "carregando" por mais de 10 minutos
+    local maxt = req.kind == "catalog" and 30 or 30
+    local tries = (req.kind == "catalog" or req.kind == "cover" or req.kind == "cover_all") and 2 or 4
     local rc
     if req.part then
       -- so o comeco do arquivo (manifesto de um pacote .zip)
@@ -64,15 +69,19 @@ while true do
       rc = (ok == 0 or ok == true) and 0 or 1
     else
       local urls = req.kind == "catalog" and mirrors(req.url) or { req.url }
+      if req.kind == "catalog" then urls[#urls + 1] = "ipv4:" .. req.url end
       local tried = {}
       for i, u in ipairs(urls) do
         os.remove(tmp); os.remove(rcf)
-        os.execute("sh " .. shq(fetch_sh) .. " get " .. shq(u) .. " " .. shq(tmp) .. " "
-          .. shq(pidf) .. " " .. shq(rcf) .. " " .. maxt .. " >/dev/null 2>&1")
+        local v4 = u:match("^ipv4:")
+        if v4 then u = u:sub(6) end
+        local trace = req.kind == "catalog" and ("FETCH_TRACE=" .. shq(req.out:gsub("[^/]+$", "") .. "fetch_trace.txt") .. " ") or ""
+        os.execute(trace .. (v4 and "FETCH_IPV4=1 " or "") .. "sh " .. shq(fetch_sh) .. " get " .. shq(u) .. " " .. shq(tmp) .. " "
+          .. shq(pidf) .. " " .. shq(rcf) .. " " .. maxt .. " " .. tries .. " >/dev/null 2>&1")
         local rcs = read_head(rcf, 16)
         rc = tonumber(rcs:match("%d+") or "1")
         if rc == 0 and fsize(tmp) > 0 then break end
-        tried[#tried + 1] = (i == 1 and "" or (u:match("^https?://([^/]+)") .. ": ")) .. "rc=" .. tostring(rc)
+        tried[#tried + 1] = (i == 1 and "" or ((v4 and "IPv4 " or "") .. u:match("^https?://([^/]+)") .. ": ")) .. "rc=" .. tostring(rc)
           .. (CURL[rc] and (" " .. CURL[rc]) or "")
         if rc == 143 or rc == 137 then break end
       end
@@ -94,6 +103,7 @@ while true do
     else
       os.remove(tmp)
     end
-    RES:push({ id = req.id, kind = req.kind, ok = okres, out = req.out, reason = reason })
+    RES:push({ id = req.id, kind = req.kind, ok = okres, out = req.out, reason = reason,
+      secs = os.time() - (req.t0 or os.time()) })
   end
 end

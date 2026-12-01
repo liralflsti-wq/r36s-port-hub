@@ -4342,4 +4342,12 @@ return {
   ["Console reconhecido: "] = "Console recognized: ",
   ["tela de "] = "screen ",
   ["DO CONSOLE"] = "CONSOLE",
+  ["0.5.6 BETA"] = "0.5.6 BETA",
+  ["Ainda tentando baixar o catálogo online (há %d s). "] = "Still trying to download the online catalog (%d s so far). ",
+  ["O hub ainda não tentou baixar o catálogo nesta abertura (Y na Central tenta agora). "] = "The hub has not tried to download the catalog since it opened (Y in the Content Center tries now). ",
+  ["O 7-Zip deste sistema não consegue extrair este RAR (falta o módulo de RAR). O pacote não está danificado. Ferramenta: "] = "This system's 7-Zip can't extract this RAR (the RAR module is missing). The package is not damaged. Tool: ",
+  ["Escolha um avatar. Para usar uma imagem sua (PNG/JPG), copie para a pasta avatares pelo FTP."] = "Pick an avatar. To use your own image (PNG/JPG), copy it to the avatares folder over FTP.",
+  ["Nenhum avatar encontrado."] = "No avatars found.",
+  ["As fotos online saíram do hub. Escolha a sua nova foto de perfil."] = "Online photos were removed from the hub. Pick your new profile photo.",
+  ["Escolha uma foto para continuar."] = "Pick a photo to continue.",
 }

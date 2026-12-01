@@ -135,7 +135,7 @@ local function fetch_small(url, out, maxt)
   os.remove(out)
   local rcf, pidf = out .. ".rc", out .. ".pid"
   sh("sh " .. shq(job.fetch_sh) .. " get " .. shq(url) .. " " .. shq(out) .. " " .. shq(pidf) .. " "
-    .. shq(rcf) .. " " .. tostring(maxt or 30) .. " >/dev/null 2>&1")
+    .. shq(rcf) .. " " .. tostring(maxt or 30) .. " 2 >/dev/null 2>&1")
   local rc = tonumber((read_all(rcf) or ""):match("%d+") or "1")
   os.remove(rcf); os.remove(pidf)
   return rc == 0 and (fsize(out) or 0) > 0, rc

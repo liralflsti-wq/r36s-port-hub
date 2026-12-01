@@ -117,6 +117,13 @@ def cmd_incremental(a):
     if base.get("version") == num:
         sys.exit("a versao em src/config.lua (%s) e a mesma da base: aumente C.VERSION_NUM" % num)
     changed = [p for p in hub_files(a.ports) if base["files"].get(p) != sha256(os.path.join(a.ports, p))]
+    # --incluir: arquivos que vao mesmo sem mudanca (ex.: bin/7zzs, que pode
+    # faltar em consoles que so receberam atualizacoes incrementais)
+    for p in (a.incluir or []):
+        if p not in changed:
+            if not os.path.isfile(os.path.join(a.ports, p)):
+                sys.exit("--incluir: arquivo nao existe: " + p)
+            changed.append(p)
     if not changed:
         sys.exit("nenhum arquivo mudou desde a base")
     changes, fixes = list(a.mudanca or []), list(a.correcao or [])
@@ -155,7 +162,7 @@ def main():
         ap = argparse.ArgumentParser()
         ap.add_argument("cmd"); ap.add_argument("--base", required=True); ap.add_argument("--ports", required=True)
         ap.add_argument("--out", required=True); ap.add_argument("--min"); ap.add_argument("--max"); ap.add_argument("--desc")
-        ap.add_argument("--mudanca", action="append"); ap.add_argument("--correcao", action="append"); ap.add_argument("--notas")
+        ap.add_argument("--mudanca", action="append"); ap.add_argument("--correcao", action="append"); ap.add_argument("--notas"); ap.add_argument("--incluir", action="append")
         cmd_incremental(ap.parse_args())
     else:
         print(__doc__); sys.exit(1)

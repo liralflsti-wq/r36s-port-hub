@@ -18,6 +18,7 @@ end
 --- Agenda um download. cb(ok, out_path, reason)
 function F.get(kind, url, out, cb, priority)
   F.start()
+  if kind ~= "cover" and kind ~= "cover_all" then U.log("download pedido:", kind, url) end
   F.seq = F.seq + 1
   local id = kind .. ":" .. F.seq
   F.handlers[id] = cb
@@ -51,6 +52,9 @@ function F.update()
   while m do
     local cb = F.handlers[m.id]
     F.handlers[m.id] = nil
+    if m.kind ~= "cover" and m.kind ~= "cover_all" then   -- capas sao muitas: nao poluem o log
+      U.log("download", tostring(m.kind), m.ok and "ok" or ("falhou: " .. tostring(m.reason)), "em " .. tostring(m.secs or "?") .. " s")
+    end
     F.pending = math.max(0, F.pending - 1)
     if cb then
       local ok, e = pcall(cb, m.ok, m.out, m.reason)

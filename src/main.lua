@@ -174,6 +174,7 @@ function App.refresh_catalog(user_initiated, on_done)
   local before = catalog_snapshot()
   local before_updated = Catalog.updated
   Catalog.remote_state = "loading"
+  Catalog.remote_t0 = os.time()
   local out = love.filesystem.getSaveDirectory() .. "/catalog_download.json"
   Fetcher.get("catalog", url, out, function(ok, path, reason)
     local okp, err = Catalog.on_remote(ok, path or out, reason)
@@ -636,6 +637,10 @@ function love.load(args)
     end
   end
 
+  -- tempo do jogo que acabou de fechar: registra logo na abertura (antes da
+  -- tela de abertura), para nao depender do resto da inicializacao
+  pcall(function() App.play_session = require("core.playtime").finish(true) end)
+
   -- etapas reais da inicializacao (a tela de abertura mostra o andamento)
   local steps = {
     { L("Carregando configurações..."), function() Covers.init(); Music.init(); Sfx.load() end },
@@ -903,9 +908,12 @@ function App.disclaimer_accepted()
     local okA, Adm = pcall(require, "dev.admin")
     if okA and type(Adm) == "table" and Adm.run then Adm.run() end
   end)
-  pcall(function() App.play_session = require("core.playtime").finish() end)   -- tempo do jogo que acabou de fechar
+  pcall(function() require("core.playtime").check_achievements() end)   -- cartas de tempo de jogo (o tempo ja foi somado na abertura)
   pcall(function() require("core.assistant").on_boot() end)   -- assistente cumprimenta e da o resumo
   pcall(Ach.check_birthday)  -- carta "Feliz aniversário" (no dia do aniversario do perfil)
+  -- 0.5.6: as fotos online sairam; quem usava uma escolhe uma foto do pack
+  local okP, need = pcall(function() return require("core.profile").migrate() end)
+  if okP and need then App.push("avatar_pick", { required = true }) end   -- (o nome, se faltar, vem por cima)
   if not Ach.user_name() then Ach.ask_name(true) end
 end
 

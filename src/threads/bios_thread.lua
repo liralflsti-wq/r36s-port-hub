@@ -303,7 +303,11 @@ function ops.analyze()
   end
   phase("test")
   local tok, terr = Formats.test(tool, pkg)
-  if not tok then fail("integrity", terr) end
+  if not tok then
+    -- 7-Zip do sistema sem o modulo de RAR: lista o pacote mas nao extrai
+    if fmt == "rar" and tostring(terr):find("Unsupported Method", 1, true) then fail("rar_codec", tool.name) end
+    fail("integrity", terr)
+  end
   local free = free_space(A)
   if free and total > 0 and free < total + 32 * 1024 * 1024 then fail("space", tostring(total)) end
   -- pasta temporaria: registrada ANTES de criar (a limpeza a reconhece)

@@ -38,7 +38,7 @@ function PT.start(key, name, kind)
   Prefs.set("play_pending", J.encode({ key = tostring(key), name = name or tostring(key), kind = kind or "game", t = os.time() }))
 end
 
-function PT.finish()
+function PT.finish(no_achv)
   local raw = Prefs.get("play_pending")
   if not raw or raw == "" then return nil end
   Prefs.set("play_pending", "")
@@ -75,7 +75,7 @@ function PT.finish()
   d.games[p.key] = g
   save()
   U.log("tempo de jogo:", p.key, secs, "s (total " .. g.secs .. " s)")
-  PT.check_achievements()
+  if not no_achv then PT.check_achievements() end
   return { key = p.key, name = g.name, secs = secs, total = g.secs, sessions = g.sessions }
 end
 

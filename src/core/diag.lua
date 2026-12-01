@@ -56,8 +56,12 @@ function D.run()
   if last then ct = ct .. "  •  " .. L("última atualização online: ") .. require("core.clock").datetime(last, true) end
   if not url then add(L("Catálogo"), "warn", L("Nenhum endereço de catálogo online configurado. ") .. ct)
   elseif Catalog.source == "online" or Catalog.source == "cache" then add(L("Catálogo"), Catalog.source == "online" and "ok" or "warn", ct)
+  elseif Catalog.remote_state == "loading" then
+    local secs = Catalog.remote_t0 and (os.time() - Catalog.remote_t0) or 0
+    add(L("Catálogo"), "warn", string.format(L("Ainda tentando baixar o catálogo online (há %d s). "), secs) .. ct)
   else
     local why = (Catalog.remote_error and Catalog.remote_error ~= "") and (L("Motivo: ") .. Catalog.remote_error .. ". ") or ""
+    if why == "" and Catalog.remote_state == "idle" then why = L("O hub ainda não tentou baixar o catálogo nesta abertura (Y na Central tenta agora). ") end
     add(L("Catálogo"), "error", L("O catálogo online não foi carregado. ") .. why .. ct)
   end
 

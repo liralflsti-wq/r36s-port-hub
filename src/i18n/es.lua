@@ -4334,4 +4334,12 @@ return {
   ["Console reconhecido: "] = "Consola reconocida: ",
   ["tela de "] = "pantalla de ",
   ["DO CONSOLE"] = "DE LA CONSOLA",
+  ["0.5.6 BETA"] = "0.5.6 BETA",
+  ["Ainda tentando baixar o catálogo online (há %d s). "] = "Todavía intentando descargar el catálogo en línea (hace %d s). ",
+  ["O hub ainda não tentou baixar o catálogo nesta abertura (Y na Central tenta agora). "] = "El hub todavía no intentó descargar el catálogo en esta apertura (Y en la Central lo intenta ahora). ",
+  ["O 7-Zip deste sistema não consegue extrair este RAR (falta o módulo de RAR). O pacote não está danificado. Ferramenta: "] = "El 7-Zip de este sistema no puede extraer este RAR (falta el módulo de RAR). El paquete no está dañado. Herramienta: ",
+  ["Escolha um avatar. Para usar uma imagem sua (PNG/JPG), copie para a pasta avatares pelo FTP."] = "Elige un avatar. Para usar una imagen tuya (PNG/JPG), cópiala a la carpeta avatares por FTP.",
+  ["Nenhum avatar encontrado."] = "No se encontraron avatares.",
+  ["As fotos online saíram do hub. Escolha a sua nova foto de perfil."] = "Las fotos en línea salieron del hub. Elige tu nueva foto de perfil.",
+  ["Escolha uma foto para continuar."] = "Elige una foto para continuar.",
 }

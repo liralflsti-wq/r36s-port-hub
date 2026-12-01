@@ -2,6 +2,7 @@
 --  Perfil do usuario: foto (avatar) e data de aniversario
 --    P.avatars()          lista de avatares: os do hub (assets/avatars) e os do
 --                         usuario (pasta "avatares" dentro de r36sporthub/conf)
+--    P.is_hub_avatar(path) o avatar e um dos que acompanham o hub?
 --    P.avatar() / P.set_avatar(path)
 --    P.avatar_image()     imagem do avatar escolhido (ou nil)
 --    P.birthday()         dia, mes (ou nil) | P.set_birthday(d, m)
@@ -11,47 +12,27 @@
 local Prefs = require("core.prefs")
 local L = require("lib.i18n").L
 local P = {}
-local DIRS = { "assets/avatars", "avatares", "avatares_online" }
+local DIRS = { "assets/avatars", "avatares" }
 local cache = {}
 
--- Avatares online (DiceBear, https://www.dicebear.com): a tela mostra as
--- miniaturas pela internet e so baixa (copia para "avatares_online") o que o
--- usuario aplicar. Estilos sem exigencia de credito: Pixel Art, Pixel Art
--- Neutral e Lorelei (CC0 1.0); Bottts (livre para uso pessoal e comercial).
-local API = os.getenv("PORTHUB_AVATAR_API") or "https://api.dicebear.com/9.x/%s/png?seed=%s&size=128&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf"
-local SEEDS = { "Lira", "Nexo", "Arcade", "Pixel", "Turbo", "Combo", "Retro", "Bit", "Joy", "Boss", "Rush", "Neon",
-  "Nova", "Blaze", "Kira", "Zeta", "Luna", "Max", "Rex", "Tiki", "Bolt", "Mika", "Duke", "Sora", "Echo", "Vega",
-  "Flash", "Ruby", "Jade", "Onyx", "Coral", "Ember" }
-P.ONLINE = {
-  { id = "pixel-art", name = L("Pixel") },
-  { id = "bottts", name = L("Robôs") },
-  { id = "lorelei", name = L("Personagens") },
-  { id = "pixel-art-neutral", name = L("Carinhas") },
-}
-P.ONLINE_DIR = "avatares_online"
+-- Os avatares do hub ficam em assets/avatars (pack do R36S PORT HUB). As fotos
+-- online (DiceBear, ate a 0.5.5) sairam: P.migrate() apaga a pasta
+-- "avatares_online" e, se o usuario usava uma delas, pede uma foto do pack.
+local OLD_ONLINE = "avatares_online"
 
---- lista de avatares online de um estilo: { key, url, file }
-function P.online_list(style)
-  local out = {}
-  for _, s in ipairs(SEEDS) do
-    out[#out + 1] = { slug = "av_" .. style .. "_" .. s, cover = string.format(API, style, s),
-      file = P.ONLINE_DIR .. "/" .. style .. "_" .. s:lower() .. ".png" }
+--- 0.5.6: remove as fotos online antigas. Devolve true se o usuario precisa
+--- escolher uma foto nova (preferencia "avatar_pick_needed").
+function P.migrate()
+  local cur = Prefs.get("avatar") or ""
+  if cur:sub(1, #OLD_ONLINE + 1) == OLD_ONLINE .. "/" then
+    Prefs.set("avatar", "")
+    Prefs.set("avatar_pick_needed", "1")
   end
-  return out
-end
-
---- baixa (ou pega do cache) o avatar online e passa a usa-lo. cb(ok)
-function P.apply_online(item, cb)
-  if love.filesystem.getInfo(item.file) then P.set_avatar(item.file); cb(true); return end
-  require("core.covers").fetch_file(item, function(path)
-    local data = path and require("lib.util").read_file(path)
-    if not data then cb(false); return end
-    love.filesystem.createDirectory(P.ONLINE_DIR)
-    if not love.filesystem.write(item.file, data) then cb(false); return end
-    cache[item.file] = nil
-    P.set_avatar(item.file)
-    cb(true)
-  end)
+  if love.filesystem.getInfo(OLD_ONLINE, "directory") then
+    for _, f in ipairs(love.filesystem.getDirectoryItems(OLD_ONLINE)) do love.filesystem.remove(OLD_ONLINE .. "/" .. f) end
+    love.filesystem.remove(OLD_ONLINE)
+  end
+  return Prefs.get("avatar_pick_needed") == "1"
 end
 local EXT = { png = true, jpg = true, jpeg = true }
 
@@ -70,6 +51,10 @@ function P.avatars()
   return out
 end
 
+function P.is_hub_avatar(path)
+  return type(path) == "string" and path:sub(1, #"assets/avatars/") == "assets/avatars/"
+end
+
 function P.avatar()
   local v = Prefs.get("avatar")
   if v and v ~= "" and love.filesystem.getInfo(v) then return v end
@@ -78,6 +63,7 @@ end
 
 function P.set_avatar(path)
   Prefs.set("avatar", path or "")
+  if path and path ~= "" then Prefs.set("avatar_pick_needed", "") end
 end
 
 function P.image(path)

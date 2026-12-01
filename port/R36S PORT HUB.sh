@@ -73,6 +73,10 @@ export XDG_DATA_HOME="$CONFDIR"
 export PORTHUB_XDG_ORIG="$XDG_DATA_HOME_ORIG"
 [ -d "$controlfolder" ] && export PORTHUB_PM_DIR="$controlfolder"
 export PORTHUB_DIR="$GAMEDIR"
+# ambiente original do sistema: os downloads (bin/fetch.sh) rodam com ele, sem
+# as bibliotecas do LOVE/PortMaster que o hub carrega
+export PORTHUB_LD_ORIG="$PH_LD_ORIG"
+if [ -n "$PH_LD_SET" ]; then export PORTHUB_LD_SET=1; else export PORTHUB_LD_SET=0; fi
 export PORTHUB_PORTS_DIR="$PORTS_DIR"
 export PORTHUB_PORTS_AUTO="$PORTS_AUTO"
 
@@ -159,6 +163,18 @@ UPD_RETRY=0
 # O app pode pedir para abrir uma ferramenta externa (ex.: R36S Analog Tester).
 # Ela roda com o app fechado (tela e controles livres) e, ao sair dela,
 # o R36S PORT HUB abre de novo, na tela de onde a ferramenta foi chamada.
+# Espera o jogo soltar a tela antes de abrir o hub de novo. Em alguns consoles
+# (ex.: R36S Soy Sauce, com menos RAM) o emulador ainda esta fechando quando o
+# comando volta; se o hub abrir nessa hora, fica com a tela preta (so a musica).
+wait_display_free() {
+  i=0
+  while [ $i -lt 16 ] && pgrep -x 'retroarch|retroarch32|ppsspp|PPSSPPSDL|drastic|mupen64plus|flycast|duckstation|scummvm|dosbox|dosbox-pure|openbor|amiberry|hypseus|yabasanshiro|gzdoom|lzdoom|solarus-run|fake08|pico8_64|easyrpg-player|mednafen|melonDS|desmume|love' >/dev/null 2>&1; do
+    sleep 0.5; i=$((i + 1))
+  done
+  [ $i -gt 0 ] && echo "[launcher] Esperou o jogo liberar a tela ($((i / 2)) s)"
+  sleep 1
+}
+
 while true; do
   read_ports_dir   # a pasta pode ter sido trocada no hub (reinicio do app)
 
@@ -240,8 +256,11 @@ while true; do
         if [ -n "$PH_SDL_SET" ]; then export SDL_GAMECONTROLLERCONFIG="$PH_SDL_ORIG"; else unset SDL_GAMECONTROLLERCONFIG; fi
         bash -c "$GAME_CMD"
       )
-      echo "[launcher] Jogo encerrado (codigo $?); voltando ao R36S PORT HUB"
+      GAME_RC=$?
       echo "$PLAY_T0 $(date +%s)" > "$CONFDIR/.play_time" 2>/dev/null
+      sync
+      echo "[launcher] Jogo encerrado (codigo $GAME_RC); voltando ao R36S PORT HUB"
+      wait_display_free
       export PORTHUB_RETURN="game|$GAME_SYS"
     fi
     continue
@@ -273,8 +292,11 @@ while true; do
         if [ -n "$PH_SDL_SET" ]; then export SDL_GAMECONTROLLERCONFIG="$PH_SDL_ORIG"; else unset SDL_GAMECONTROLLERCONFIG; fi
         bash "./$PORT_SH"
       )
-      echo "[launcher] Port encerrado (codigo $?); voltando ao R36S PORT HUB"
+      PORT_RC=$?
       echo "$PLAY_T0 $(date +%s)" > "$CONFDIR/.play_time" 2>/dev/null
+      sync
+      echo "[launcher] Port encerrado (codigo $PORT_RC); voltando ao R36S PORT HUB"
+      wait_display_free
       export PORTHUB_RETURN="port|$PORT_ID"
     else
       echo "[launcher] Pedido de port ignorado (script invalido): $PORT_REQ"
