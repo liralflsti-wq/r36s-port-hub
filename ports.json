@@ -1,7 +1,7 @@
 {
   "catalog_version": 1,
   "title": "R36S PORT HUB - ports (R36S)",
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "categories": [
     {
       "id": "acao",
@@ -1468,7 +1468,7 @@
       "size_bytes": 2578345616,
       "size_label": "2.4 GB",
       "download_url": "https://archive.org/download/r36s-port-hub-catalogo/Dead%20Cells.zip",
-      "cover": "",
+      "cover": "https://archive.org/download/catalogo-ports-1/dead-cells-cover.png",
       "author": "Créditos aos autores originais",
       "requires_files": false,
       "featured": false,
@@ -1502,7 +1502,7 @@
       "size_bytes": 549514547,
       "size_label": "524.1 MB",
       "download_url": "https://archive.org/download/r36s-port-hub-catalogo/Dream%20League%20Soccer%202015.zip",
-      "cover": "",
+      "cover": "https://archive.org/download/catalogo-ports-1/Dream%20League%20Soccer%202015%20.png",
       "author": "Créditos aos autores originais",
       "requires_files": false,
       "featured": false,
@@ -1519,7 +1519,7 @@
       "size_bytes": 93955601,
       "size_label": "89.6 MB",
       "download_url": "https://archive.org/download/r36s-port-hub-catalogo/Extreme%20Car%20Driving.zip",
-      "cover": "https://archive.org/download/r36s-port-hub-catalogo/Extreme%20Car%20Driving.png",
+      "cover": "https://archive.org/download/catalogo-ports-1/Extreme%20Car%20Driving.png",
       "author": "Créditos aos autores originais",
       "requires_files": false,
       "featured": false,
