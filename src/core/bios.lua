@@ -274,7 +274,8 @@ function B.start(op, args, on_done)
   end
   U.exec_ok("mkdir -p " .. U.shq(B.DIR))
   local job = { op = op, out_channel = OUT, in_channel = IN, app_bios = B.DIR, pkg_dir = B.PKG_DIR, backups_dir = B.BACKUPS,
-    bios_dir = d.dir, roms_dir = d.roms, fetch_sh = C.FETCH_SH, url = (B.url()), tools = tools(),
+    bios_dir = d.dir, roms_dir = d.roms, fetch_sh = C.FETCH_SH, url = (B.url()),
+    accel = (require("core.prefs").get("dl_accel") ~= "0") and C.DL_ACCEL_CONNS or 0, tools = tools(),
     simulate_fail = os.getenv("PORTHUB_BIOS_FAIL_AT") }
   for k, v in pairs(args or {}) do job[k] = v end
   love.thread.getChannel(OUT):clear()

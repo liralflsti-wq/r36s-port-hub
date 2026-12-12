@@ -236,6 +236,14 @@ function O.draw_install(app, j)
   if j.phase == "prepare" then
     label = L("Preparando...")
     detail = L("Verificando pasta de ports e espaço livre")
+  elseif j.phase == "download" and j.dljoin then
+    -- acelerador: as partes ja chegaram; o hub junta tudo num arquivo so
+    label = L("Juntando as partes do arquivo")
+    if j.total and j.total > 0 then
+      frac = j.done / j.total
+      detail = string.format(L("%s de %s"), U.format_bytes(j.done), U.format_bytes(j.total))
+        .. "  •  " .. L("arquivos grandes podem levar alguns minutos")
+    end
   elseif j.phase == "download" then
     label = L("Baixando arquivo")
     if j.total and j.total > 0 then

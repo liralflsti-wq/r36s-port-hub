@@ -8,8 +8,10 @@ local L = require("lib.i18n").L
 local C = {}
 
 C.APP_NAME = L("R36S PORT HUB")
-C.VERSION = L("0.5.6 BETA")       -- texto exibido
-C.VERSION_NUM = "0.5.6"        -- numero usado para comparar com a atualizacao
+C.VERSION = L("0.5.7 BETA")       -- texto exibido
+C.VERSION_NUM = "0.5.7"        -- numero usado para comparar com a atualizacao
+-- acelerador de downloads (Configuracoes > Downloads): conexoes por arquivo
+C.DL_ACCEL_CONNS = 4
 -- R36 Hub OS: o hub e a interface principal do sistema (supervisor exporta R36HUBOS=1)
 C.OS_MODE = os.getenv("R36HUBOS") == "1"
 C.OS_NAME = "R36 Hub OS"

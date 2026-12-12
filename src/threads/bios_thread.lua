@@ -193,11 +193,15 @@ function ops.download()
   local need = (job.size or 0) + 16 * 1024 * 1024
   local free = free_space(job.pkg_dir)
   if job.size and free and free < need then fail("space", tostring(need)) end
+  -- acelerador: precisa de 1/4 a mais de folga para juntar as partes
+  local accel = tonumber(job.accel) or 0
+  if accel >= 2 and job.size and free and free < need + job.size / 4 then accel = 0 end
   reg_add(part, "part")
   phase("download", job.size)
   local rcf, pidf = A .. "/.dl.rc", A .. "/.dl.pid"
   os.remove(rcf); os.remove(pidf)
-  sh("( sh " .. shq(job.fetch_sh) .. " get " .. shq(job.url) .. " " .. shq(part) .. " " .. shq(pidf) .. " "
+  sh("( " .. (accel >= 2 and ("FETCH_CONN=" .. accel .. " ") or "") .. "sh " .. shq(job.fetch_sh) .. " get "
+    .. shq(job.url) .. " " .. shq(part) .. " " .. shq(pidf) .. " "
     .. shq(rcf) .. " 0 >/dev/null 2>&1 & )")
   while true do
     local rc = io.open(rcf, "r")
@@ -218,7 +222,12 @@ function ops.download()
       OUT:push({ t = "cancelled" })
       error("__stop__", 0)
     end
-    progress(fsize(part) or 0, job.size)
+    local done = fsize(part) or 0
+    if accel >= 2 then
+      for k = 1, accel do done = done + (fsize(part .. ".p" .. k) or 0) end
+      if job.size and done > job.size then done = job.size end -- (ao juntar as partes)
+    end
+    progress(done, job.size)
     love.timer.sleep(0.25)
   end
   os.remove(rcf); os.remove(pidf)

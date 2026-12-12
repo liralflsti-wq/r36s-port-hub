@@ -295,22 +295,70 @@ local function run()
   if expected and avail and avail < expected + job.margin then
     return fail("no_space", string.format("%d|%d", expected + job.margin, avail))
   end
+  -- acelerador (FETCH_CONN): na hora de juntar as partes o arquivo ocupa ate
+  -- 1/4 a mais; sem essa folga, baixa do jeito normal
+  local accel = tonumber(job.accel) or 0
+  local accel_off = (accel < 2) and "off" or nil
+  if accel >= 2 and expected and avail and avail < expected + expected / 4 + job.margin then
+    log("acelerador desligado neste download: pouco espaco livre")
+    accel, accel_off = 0, "space"
+  end
+  -- modo do download (acelerado ou normal, e por que), para avisar o usuario
+  local MODEF = WORK .. "/dlmode.txt"
+  local last_mode
+  local function check_mode(force)
+    local m = force or (read_all(MODEF) or ""):match("^%s*(.-)%s*$")
+    if m == "" or m == last_mode then return end
+    last_mode = m
+    local kind, arg = m:match("^(%S+)%s*(%S*)")
+    if kind == "join" then
+      log("juntando as partes do download")
+      send({ t = "dlmode", mode = "join" })
+    elseif kind == "accel" then
+      log("download acelerado: " .. arg .. " conexoes")
+      send({ t = "dlmode", mode = "accel", conns = tonumber(arg) })
+    elseif kind == "normal" then
+      log("download no modo normal: " .. (arg ~= "" and arg or "?"))
+      send({ t = "dlmode", mode = "normal", why = arg })
+    end
+  end
+  os.remove(MODEF)
+  if accel_off then check_mode("normal " .. accel_off) end
   if check_cancel() then return cancel_done() end
 
   -- 2) download (em segundo plano, com acompanhamento) ---------------------
   send({ t = "phase", phase = "download", total = expected })
   os.remove(PART)
 
+  -- bytes ja baixados: o arquivo ou, com o acelerador, a soma das partes
+  local function dl_size(path, n)
+    local t = fsize(path) or 0
+    -- juntando as partes: o progresso e o tamanho do arquivo final
+    if last_mode and last_mode:match("^join") then return math.min(t, expected or t) end
+    if (n or 0) >= 2 then
+      for k = 1, n do t = t + (fsize(path .. ".p" .. k) or 0) end
+      -- ao juntar as partes, a que esta sendo copiada aparece no arquivo final
+      -- e na propria parte: nao deixa a barra passar do tamanho do download
+      if expected and t > expected then t = expected end
+    end
+    return t
+  end
+
   -- uma passada do fetch.sh; com PART ja existente ele retoma (-C -)
   local function fetch_pass()
     os.remove(RCF); os.remove(PIDF)
-    sh("sh " .. shq(job.fetch_sh) .. " get " .. shq(job.url) .. " " .. shq(PART) .. " "
+    -- (o acelerador so entra no download do zero; na retomada o fetch.sh ignora)
+    sh((accel >= 2 and ("FETCH_CONN=" .. accel .. " FETCH_MODEFILE=" .. shq(MODEF) .. " ") or "") .. "sh " .. shq(job.fetch_sh) .. " get "
+      .. shq(job.url) .. " " .. shq(PART) .. " "
       .. shq(PIDF) .. " " .. shq(RCF) .. " >" .. shq(WORK .. "/fetch.log") .. " 2>&1 &")
     local last_push = -1
     while true do
       love.timer.sleep(0.25)
       local s = read_all(RCF)
-      if s and s:match("%d+") then return tonumber(s:match("%d+")) end
+      if s and s:match("%d+") then
+        if accel >= 2 then check_mode() end
+        return tonumber(s:match("%d+"))
+      end
       if check_cancel() then
         local pid = (read_all(PIDF) or ""):match("%d+")
         if pid then sh("kill " .. pid .. " 2>/dev/null") end
@@ -321,7 +369,8 @@ local function run()
         end
         return "cancel"
       end
-      local done = fsize(PART) or 0
+      if accel >= 2 then check_mode() end
+      local done = dl_size(PART, accel)
       if done ~= last_push then
         send({ t = "progress", phase = "download", done = done, total = expected })
         last_push = done

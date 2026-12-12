@@ -2,6 +2,7 @@
 --  Gerenciador da instalacao (lado da interface). Uma instalacao por vez.
 -- =============================================================================
 local L = require("lib.i18n").L
+local I18N = require("lib.i18n")
 local C = require("config")
 local U = require("lib.util")
 local Manifest = require("core.manifest")
@@ -87,6 +88,7 @@ function I.start(p, opts)
     local_file = opts.local_file, delete_source = opts.delete_source and true or false,
     mode = opts.mode or "port",
     fetch_sh = C.FETCH_SH,
+    accel = (require("core.prefs").get("dl_accel") ~= "0") and C.DL_ACCEL_CONNS or 0,
     margin = C.SPACE_MARGIN,
     protected = C.PROTECTED_NAMES,
     allow_no_script = p.allow_no_script,
@@ -120,6 +122,22 @@ local function update_speed(j, now)
   end
 end
 
+--- motivo de o download nao ir acelerado (codigo vindo do fetch.sh)
+local DLWHY = {
+  off = "acelerador desligado nas Configurações.",
+  space = "pouco espaço livre no cartão para juntar as partes.",
+  small = "arquivo pequeno (menos de 16 MB).",
+  noranges = "o servidor não aceita download em partes.",
+  nosize = "o servidor não informou o tamanho do arquivo.",
+  resume = "continuando um download interrompido.",
+  nocurl = "curl não encontrado no sistema.",
+  stalled = "as partes pararam de receber dados.",
+  failed = "as partes falharam várias vezes.",
+  badsize = "o arquivo juntado ficou com tamanho errado.",
+}
+-- (traduz na hora, para seguir o idioma atual)
+function I.dlwhy_text(why) return L(DLWHY[why or ""] or "motivo desconhecido.") end
+
 function I.update()
   local j = I.job
   if not j or j.finished then return end
@@ -136,11 +154,26 @@ function I.update()
       j.done = 0
       if m.total then j.total = m.total end
       if m.phase == "download" then j.samples = {}; j.speed = 0; j.eta = nil end
+      if m.phase ~= "download" then j.dljoin = nil end
     elseif m.t == "progress" then
       j.phase = m.phase or j.phase
       j.done = m.done or 0
       if m.total then j.total = m.total end
       if j.phase == "download" then update_speed(j, love.timer.getTime()) end
+    elseif m.t == "dlmode" and m.mode == "join" then
+      j.dljoin = true      -- acelerador juntando as partes (pode levar minutos)
+    elseif m.t == "dlmode" then
+      -- acelerador: avisa quando o download vai acelerado ou volta ao normal
+      local first = (j.dlmode == nil)
+      local changed = (j.dlmode ~= m.mode)
+      j.dlmode, j.dlconns, j.dlwhy = m.mode, m.conns, m.why
+      if (changed or first) and m.why ~= "off" and m.why ~= "resume" and m.why ~= "small" and rawget(_G, "App") then
+        if m.mode == "accel" then
+          App.toast(string.format(I18N.tr(L("Acelerador ativado: baixando em %d partes ao mesmo tempo.")), m.conns or 4), "ok")
+        else
+          App.toast(I18N.tr(L("Acelerador indisponível: ")) .. I.dlwhy_text(m.why) .. " " .. I18N.tr(L("Baixando no modo normal.")), "info")
+        end
+      end
     elseif m.t == "confirm" then
       j.confirm = m.items
     elseif m.t == "done" then
