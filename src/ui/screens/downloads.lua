@@ -50,10 +50,17 @@ local function detail_line(e)
     if e.dl_total and e.dl_total > 0 then parts[#parts + 1] = U.format_bytes(e.dl_total) end
     if e.avg and e.avg > 0 then parts[#parts + 1] = L("média ") .. U.format_speed(e.avg) end
     if e.elapsed then parts[#parts + 1] = L("tempo ") .. U.format_time(e.elapsed) end
+    if e.dlmode == "accel" then parts[#parts + 1] = L("acelerado")
+    elseif e.dlmode == "normal" then parts[#parts + 1] = L("modo normal") end
     return table.concat(parts, "  •  ")
   end
   local parts = {}
-  if e.phase == "download" then
+  if e.phase == "download" and e.dljoin then
+    parts[#parts + 1] = L("Juntando as partes do arquivo")
+    if e.total and e.total > 0 then
+      parts[#parts + 1] = U.format_bytes(e.done or 0) .. L(" de ") .. U.format_bytes(e.total)
+    end
+  elseif e.phase == "download" then
     if e.total and e.total > 0 then
       parts[#parts + 1] = U.format_bytes(e.done) .. L(" de ") .. U.format_bytes(e.total)
     else
@@ -61,6 +68,11 @@ local function detail_line(e)
     end
     if e.speed and e.speed > 0 then parts[#parts + 1] = U.format_speed(e.speed) end
     if e.eta then parts[#parts + 1] = L("faltam ") .. U.format_time(e.eta) end
+    if e.dlmode == "accel" then
+      parts[#parts + 1] = string.format(require("lib.i18n").tr(L("acelerado (%d partes)")), e.dlconns or 4)
+    elseif e.dlmode == "normal" then
+      parts[#parts + 1] = L("modo normal")
+    end
   elseif e.phase == "extract" and e.total and e.total > 0 then
     parts[#parts + 1] = string.format(L("%d de %d itens extraídos"), e.done or 0, e.total)
   elseif e.phase == "install" and e.total and e.total > 0 then

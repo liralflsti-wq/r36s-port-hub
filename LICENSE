@@ -3,7 +3,9 @@ Copyright (C) 2026 Lag do Lira (@lagdolira / liralflsti-wq). Todos os direitos r
 
 Esta licença vale para o código, as imagens, os ícones, os temas e os demais
 arquivos do R36S PORT HUB a partir da versão 0.5.3 BETA. Versões anteriores
-continuam sob a licença com que foram publicadas.
+continuam sob a licença com que foram publicadas (até a 0.5.2 BETA,
+GPL-3.0). O que foi criado ou alterado a partir da 0.5.3 BETA NÃO está sob a
+GPL-3.0, mesmo quando misturado com código das versões antigas.
 
 1. O QUE VOCÊ PODE FAZER
    - Baixar, instalar e usar o R36S PORT HUB de graça, no seu console ou em
@@ -25,8 +27,13 @@ continuam sob a licença com que foram publicadas.
    usados em outros projetos sem autorização.
 
 4. AUTORIZAÇÕES JÁ CONCEDIDAS
-   - JammesPark, autor do r36sportsbr store: autorizado a usar o código do
-     R36S PORT HUB no seu projeto.
+   - JammesPark, autor do r36sportsbr store (R36S PORTS BR STORE): a
+     autorização para usar o código do R36S PORT HUB no projeto dele vale
+     só para o código das versões até a 0.5.6 BETA, como foram publicadas.
+     Ela NÃO se estende à versão 0.5.7 BETA nem às seguintes: código,
+     imagens, temas e demais arquivos novos ou alterados a partir da 0.5.7
+     BETA não podem ser copiados, adaptados ou redistribuídos por ele sem
+     uma nova autorização por escrito do autor.
 
 5. COMPONENTES DE TERCEIROS
    Componentes de terceiros incluídos no hub (LÖVE, 7-Zip, luaqrcode, fontes
@@ -55,5 +62,8 @@ Copyright (C) 2026 Lag do Lira. All rights reserved. Starting with version
 it in videos and streams. Copying, modifying, redistributing outside the
 official links, reusing the code in other projects or selling it requires
 written permission from the author. Third-party components keep their own
-licenses (see port/r36sporthub/licenses/). Provided "as is", without warranty.
+licenses (see port/r36sporthub/licenses/). Versions up to 0.5.2 BETA were
+GPL-3.0; everything created or changed from 0.5.3 BETA on is NOT GPL-3.0.
+The permission given to JammesPark covers only versions up to 0.5.6 BETA as
+published, not 0.5.7 BETA or later. Provided "as is", without warranty.
 The Portuguese text above prevails.

@@ -180,6 +180,7 @@ function D.update()
   e.speed = (j.phase == "download") and j.speed or nil
   if j.phase == "download" and j.speed and j.speed > 0 then e.last_speed = j.speed end
   e.eta = (j.phase == "download") and j.eta or nil
+  e.dlmode, e.dlconns, e.dlwhy, e.dljoin = j.dlmode, j.dlconns, j.dlwhy, j.dljoin
 end
 
 --- Chamado quando o instalador termina (antes das mensagens na tela)

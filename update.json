@@ -1,10 +1,10 @@
 {
-  "version": "0.5.6",
-  "version_label": "0.5.6 BETA",
-  "date": "2026-12-01",
+  "version": "0.5.7",
+  "version_label": "0.5.7 BETA",
+  "date": "2026-12-12",
   "url": "https://github.com/liralflsti-wq/r36s-port-hub-catalogo/releases/latest/download/R36S-PORT-HUB-update.zip",
-  "size": 20258253,
-  "sha256": "50fc1c94aa70904f08f09a435069d6098e18fce72c359bc082bcb3f7f99ba5f4",
+  "size": 20263467,
+  "sha256": "484d3912ccad54c0280f6dc9c36eb99a5de452b9fd0e98c23057640cdcea293d",
   "min_version": "0.4",
-  "notes": "Catálogo e downloads corrigidos no ArkOS, BIOS em RAR, volta dos jogos sem tela preta e 20 avatares novos\n* O log do hub registra cada download, com resultado e tempo.\n* Foto de perfil: 20 avatares novos do R36S PORT HUB, sem precisar de internet. As fotos online saíram: quem usava uma escolhe uma foto nova ao abrir o hub.\n* Downloads (catálogo, ports, BIOS, PortMaster) rodam com o ambiente original do sistema: corrige o catálogo vazio em alguns sistemas (ex.: ArkOS4Clone).\n* Catálogo desiste mais rápido quando a conexão trava e tenta de novo só por IPv4; o Diagnóstico mostra quando ainda está tentando.\n* Tela preta com música ao voltar de um jogo da Biblioteca (ex.: R36S Soy Sauce): o hub espera o emulador liberar a tela.\n* Tempo de jogo registrado logo na abertura do hub.\n* Port baixado pela metade (servidor sem tamanho) agora continua o download em vez de dar \"arquivo corrompido\".\n* Gerenciador de BIOS: pacote RAR deixa de ser acusado como danificado quando o 7-Zip do sistema não abre RAR; o hub tenta mais lugares para rodar o próprio 7-Zip."
+  "notes": "Acelerador de downloads: ports e BIOS grandes baixam bem mais rápido\n* Acelerador de downloads: ports e BIOS grandes baixam em 4 partes ao mesmo tempo, bem mais rápido (Configurações > Downloads, pode desligar).\n* O hub avisa quando o download vai acelerado e quando volta para o modo normal (com o motivo).\n* Ao juntar as partes de um download acelerado, a tela mostra \"Juntando as partes do arquivo\" com o progresso."
 }
