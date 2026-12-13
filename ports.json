@@ -1,7 +1,7 @@
 {
   "catalog_version": 1,
   "title": "R36S PORT HUB - ports (R36S)",
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "categories": [
     {
       "id": "acao",
@@ -2119,6 +2119,23 @@
       "requires_files": false,
       "featured": false,
       "added": "2026-12-12"
+    },
+    {
+      "id": "blade-chimera",
+      "name": "BLADE CHIMERA",
+      "short": "Metroidvania de ação em uma Osaka futurista.",
+      "description": "Port para R36S.\n\nExplore uma Osaka futurista e use a espada de Lux para lutar contra demônios e abrir novos caminhos.",
+      "category": "acao",
+      "section": "games",
+      "version": "1.0",
+      "size_bytes": 302428262,
+      "size_label": "288.4 MB",
+      "download_url": "https://archive.org/download/R36SPORTHUB/BLADE%20CHIMERA.zip",
+      "cover": "https://archive.org/download/R36SPORTHUB/blade-chimera-cover.png",
+      "author": "Créditos aos autores originais",
+      "requires_files": false,
+      "featured": false,
+      "added": "2026-12-13"
     }
   ]
 }
