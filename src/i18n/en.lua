@@ -4372,4 +4372,10 @@ return {
   ["modo normal"] = "normal mode",
   ["Juntando as partes do arquivo"] = "Joining the file parts",
   ["arquivos grandes podem levar alguns minutos"] = "large files can take a few minutes",
+  ["0.5.8 BETA"] = "0.5.8 BETA",
+  ["Imagem da tela"] = "Screen image",
+  ["Para telas que não são 4:3, como a quadrada do R36 Ultra (720x720). \"Proporção original\" mantém o desenho do hub e completa o resto com faixas pretas. \"Esticar para preencher\" ocupa a tela toda, mas deixa tudo um pouco esticado. Esquerda/direita troca. Na tela 640x480 do R36S não muda nada."] = "For screens that are not 4:3, like the square R36 Ultra (720x720). \"Original aspect\" keeps the hub's layout and fills the rest with black bars. \"Stretch to fill\" uses the whole screen, but everything looks a bit stretched. Left/right switches. On the R36S 640x480 screen nothing changes.",
+  ["Esticar para preencher"] = "Stretch to fill",
+  ["Proporção original"] = "Original aspect",
+  ["Para telas que não são 4:3, como a quadrada do R36 Ultra (720x720). \"Automática\" (padrão): o hub reconhece a tela e estica sozinho quando ela não é 4:3. \"Proporção original\" mantém o desenho do hub e completa o resto com faixas pretas. \"Esticar para preencher\" ocupa a tela toda, mas deixa tudo um pouco esticado. Esquerda/direita troca. Na tela 640x480 do R36S não muda nada."] = "For screens that are not 4:3, like the square R36 Ultra (720x720). \"Automatic\" (default): the hub recognizes the screen and stretches by itself when it is not 4:3. \"Original aspect\" keeps the hub's layout and fills the rest with black bars. \"Stretch to fill\" uses the whole screen, but everything looks a bit stretched. Left/right switches. On the R36S 640x480 screen nothing changes.",
 }

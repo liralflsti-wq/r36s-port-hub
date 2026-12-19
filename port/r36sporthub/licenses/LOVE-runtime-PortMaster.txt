@@ -1,0 +1,33 @@
+Runtime LÖVE 11.5 incluído no R36S PORT HUB (pasta r36sporthub/runtime/love_11.5)
+===============================================================================
+
+Esta pasta é uma cópia, sem alterações, da pasta runtimes/love_11.5 (só a parte
+aarch64) do PortMaster (https://github.com/PortsMaster/PortMaster-GUI), versão
+publicada em 13/12/2026. Ela só é usada quando o PortMaster do console está sem
+o LÖVE 11.5: o lançador do hub instala esta cópia no PortMaster ou roda o hub
+direto dela.
+
+- LÖVE (liblove, love), LuaJIT, libogg e libmodplug: licenças em LICENSE-love.txt
+  (texto copiado do PortMaster; LÖVE usa a licença zlib).
+- love.txt e o programa love.aarch64 do PortMaster: licença MIT.
+
+MIT License
+
+Copyright (c) 2023-2025 Jacob (PortMaster)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

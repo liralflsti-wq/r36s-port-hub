@@ -4364,4 +4364,10 @@ return {
   ["modo normal"] = "modo normal",
   ["Juntando as partes do arquivo"] = "Uniendo las partes del archivo",
   ["arquivos grandes podem levar alguns minutos"] = "los archivos grandes pueden tardar unos minutos",
+  ["0.5.8 BETA"] = "0.5.8 BETA",
+  ["Imagem da tela"] = "Imagen de la pantalla",
+  ["Para telas que não são 4:3, como a quadrada do R36 Ultra (720x720). \"Proporção original\" mantém o desenho do hub e completa o resto com faixas pretas. \"Esticar para preencher\" ocupa a tela toda, mas deixa tudo um pouco esticado. Esquerda/direita troca. Na tela 640x480 do R36S não muda nada."] = "Para pantallas que no son 4:3, como la cuadrada del R36 Ultra (720x720). \"Proporción original\" mantiene el diseño del hub y completa el resto con franjas negras. \"Estirar para llenar\" ocupa toda la pantalla, pero todo queda un poco estirado. Izquierda/derecha cambia. En la pantalla 640x480 del R36S no cambia nada.",
+  ["Esticar para preencher"] = "Estirar para llenar",
+  ["Proporção original"] = "Proporción original",
+  ["Para telas que não são 4:3, como a quadrada do R36 Ultra (720x720). \"Automática\" (padrão): o hub reconhece a tela e estica sozinho quando ela não é 4:3. \"Proporção original\" mantém o desenho do hub e completa o resto com faixas pretas. \"Esticar para preencher\" ocupa a tela toda, mas deixa tudo um pouco esticado. Esquerda/direita troca. Na tela 640x480 do R36S não muda nada."] = "Para pantallas que no son 4:3, como la cuadrada del R36 Ultra (720x720). \"Automática\" (predeterminado): el hub reconoce la pantalla y la estira solo cuando no es 4:3. \"Proporción original\" mantiene el diseño del hub y completa el resto con franjas negras. \"Estirar para llenar\" ocupa toda la pantalla, pero todo queda un poco estirado. Izquierda/derecha cambia. En la pantalla 640x480 del R36S no cambia nada.",
 }

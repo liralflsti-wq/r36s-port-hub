@@ -1,10 +1,10 @@
 {
-  "version": "0.5.7",
-  "version_label": "0.5.7 BETA",
-  "date": "2026-12-12",
+  "version": "0.5.8",
+  "version_label": "0.5.8 BETA",
+  "date": "2026-12-19",
   "url": "https://github.com/liralflsti-wq/r36s-port-hub-catalogo/releases/latest/download/R36S-PORT-HUB-update.zip",
-  "size": 20263467,
-  "sha256": "484d3912ccad54c0280f6dc9c36eb99a5de452b9fd0e98c23057640cdcea293d",
+  "size": 22446513,
+  "sha256": "9f4133267bbf64ba6773fae5eda28644eda45ba7b1cb24532d272ced08ff06b1",
   "min_version": "0.4",
-  "notes": "Acelerador de downloads: ports e BIOS grandes baixam bem mais rápido\n* Acelerador de downloads: ports e BIOS grandes baixam em 4 partes ao mesmo tempo, bem mais rápido (Configurações > Downloads, pode desligar).\n* O hub avisa quando o download vai acelerado e quando volta para o modo normal (com o motivo).\n* Ao juntar as partes de um download acelerado, a tela mostra \"Juntando as partes do arquivo\" com o progresso."
+  "notes": "O hub traz o LOVE 11.5 junto e ajusta a imagem sozinho em telas como a do R36 Ultra\n* O hub reconhece telas que não são 4:3, como a do R36 Ultra, e estica a imagem sozinho (sem faixas pretas). Dá para mudar em Configurações > Aparência > Imagem da tela.\n* Se o PortMaster estiver sem o LOVE 11.5, o hub instala a própria cópia e abre normalmente (antes aparecia \"Runtime LOVE 11.5 nao encontrado\")."
 }

@@ -79,6 +79,27 @@ local appearance = {
         return D.key(w, h)
       end,
       on_a = function() App.push("resolution") end },
+    { kind = "value", label = L("Imagem da tela"), icon = "set_appearance",
+      desc = L("Para telas que não são 4:3, como a quadrada do R36 Ultra (720x720). \"Automática\" (padrão): o hub reconhece a tela e estica sozinho quando ela não é 4:3. \"Proporção original\" mantém o desenho do hub e completa o resto com faixas pretas. \"Esticar para preencher\" ocupa a tela toda, mas deixa tudo um pouco esticado. Esquerda/direita troca. Na tela 640x480 do R36S não muda nada."),
+      -- tres opcoes: Automatica (pelo formato da tela) > Proporcao original > Esticar
+      value = function()
+        local v = I18N.tr(App.screen_stretch and L("Esticar para preencher") or L("Proporção original"))
+        if App.screen_stretch_auto then return I18N.tr(L("Automática")) .. " (" .. v .. ")" end
+        return v
+      end,
+      nudge = function(dir, wrap)
+        local order = { "auto", "orig", "stretch" }
+        local cur = App.screen_stretch_auto and 1 or (App.screen_stretch and 3 or 2)
+        local nxt = cur + dir
+        nxt = (nxt - 1) % 3 + 1
+        local o = order[nxt]
+        if o == "auto" then App.set_screen_stretch_auto() else App.set_screen_stretch(o == "stretch") end
+      end,
+      on_a = function(scr)
+        local cur = App.screen_stretch_auto and 1 or (App.screen_stretch and 3 or 2)
+        local o = ({ "orig", "stretch", "auto" })[cur]
+        if o == "auto" then App.set_screen_stretch_auto() else App.set_screen_stretch(o == "stretch") end
+      end },
     { kind = "value", label = L("Fonte do texto"), icon = "set_text",
       desc = L("Esquerda/direita troca a fonte de todo o aplicativo (6 opções). A fonte nova é ajustada para caber nas telas. As letras pixeladas dos títulos e botões não mudam. A escolha fica salva."),
       value = function()

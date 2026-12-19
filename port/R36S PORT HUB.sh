@@ -175,6 +175,46 @@ wait_display_free() {
   sleep 1
 }
 
+# --- LOVE 11.5 -----------------------------------------------------------------
+LOVE_LOCAL=""
+ensure_love() {
+  LOVE_LOCAL=""
+  [ "$HAS_PM" = "1" ] && [ -f "$controlfolder/runtimes/love_11.5/love.txt" ] && return 0
+  BUNDLE="$GAMEDIR/runtime/love_11.5"
+  if [ ! -f "$BUNDLE/love.aarch64" ]; then
+    echo "[launcher] LOVE 11.5 ausente e a copia do hub tambem nao existe ($BUNDLE)"
+    return 1
+  fi
+  [ -w /dev/tty1 ] && printf "\033c\n\n  R36S PORT HUB\n\n  Instalando o LOVE 11.5...\n" > /dev/tty1
+  # 1) instala a copia do hub no PortMaster (fica para os outros ports tambem)
+  if [ "$HAS_PM" = "1" ]; then
+    DEST="$controlfolder/runtimes/love_11.5"
+    for S in "" "$ESUDO"; do
+      $S mkdir -p "$controlfolder/runtimes" 2>/dev/null || continue
+      $S rm -rf "$DEST.tmp" 2>/dev/null
+      if $S cp -r "$BUNDLE" "$DEST.tmp" 2>/dev/null && $S chmod +x "$DEST.tmp/love.aarch64" 2>/dev/null \
+         && $S rm -rf "$DEST" 2>/dev/null && $S mv "$DEST.tmp" "$DEST" 2>/dev/null && [ -f "$DEST/love.txt" ]; then
+        echo "[launcher] LOVE 11.5 ausente no PortMaster: instalada a copia do hub em $DEST"
+        return 0
+      fi
+      $S rm -rf "$DEST.tmp" 2>/dev/null
+    done
+    echo "[launcher] nao consegui gravar o LOVE 11.5 em $controlfolder/runtimes; usando a copia do hub"
+  fi
+  # 2) roda da copia do hub (em /tmp, onde da para executar)
+  for T in /tmp /dev/shm "$HOME/.cache"; do
+    L="$T/r36sporthub-love_11.5"
+    rm -rf "$L" 2>/dev/null
+    if mkdir -p "$T" 2>/dev/null && cp -r "$BUNDLE" "$L" 2>/dev/null && chmod +x "$L/love.aarch64" 2>/dev/null \
+       && [ -x "$L/love.aarch64" ]; then
+      LOVE_LOCAL="$L"
+      echo "[launcher] rodando com a copia do LOVE 11.5 do hub ($L)"
+      return 0
+    fi
+  done
+  return 1
+}
+
 while true; do
   read_ports_dir   # a pasta pode ter sido trocada no hub (reinicio do app)
 
@@ -184,7 +224,17 @@ while true; do
     sync
   fi
 
-  if [ "$HAS_PM" = "1" ] && [ -f "$controlfolder/runtimes/love_11.5/love.txt" ]; then
+  # LOVE 11.5: vem dentro do PortMaster (runtimes/love_11.5). Se faltar (PortMaster
+  # incompleto ou apagado), o hub instala a propria copia (r36sporthub/runtime) no
+  # PortMaster; se nao der para gravar la, roda direto dessa copia.
+  ensure_love
+  if [ -n "$LOVE_LOCAL" ]; then
+    export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
+    [ "$HAS_PM" = "1" ] && [ -n "$GPTOKEYB" ] && $GPTOKEYB "love.aarch64" &
+    env LD_LIBRARY_PATH="$LOVE_LOCAL/libs.aarch64:$LD_LIBRARY_PATH" "$LOVE_LOCAL/love.aarch64" "$GAMEDIR/game.love"
+    LOVE_RC=$?
+    [ "$HAS_PM" = "1" ] && pm_finish
+  elif [ "$HAS_PM" = "1" ] && [ -f "$controlfolder/runtimes/love_11.5/love.txt" ]; then
     export LD_LIBRARY_PATH="$GAMEDIR/libs.${DEVICE_ARCH}:$LD_LIBRARY_PATH"
     export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
     source "$controlfolder/runtimes/love_11.5/love.txt"
@@ -199,10 +249,10 @@ while true; do
     love "$GAMEDIR/game.love"
     LOVE_RC=$?
   else
-    echo "[launcher] ERRO: runtime LOVE 11.5 nao encontrado."
-    echo "[launcher] Abra o PortMaster e instale qualquer port que use LOVE (ex.: o KMP) para baixar o runtime love_11.5."
+    echo "[launcher] ERRO: runtime LOVE 11.5 nao encontrado (nem no PortMaster, nem a copia do hub)."
+    echo "[launcher] Atualize ou reinstale o PortMaster (ele traz o LOVE 11.5) e abra o hub de novo."
     if [ -w /dev/tty1 ]; then
-      printf "\033c\n\n  R36S PORT HUB\n\n  Runtime LOVE 11.5 nao encontrado.\n  Instale-o pelo PortMaster e tente novamente.\n" > /dev/tty1
+      printf "\033c\n\n  R36S PORT HUB\n\n  Runtime LOVE 11.5 nao encontrado.\n  Atualize ou reinstale o PortMaster\n  e abra o hub de novo.\n" > /dev/tty1
       sleep 6
     fi
     exit 1
