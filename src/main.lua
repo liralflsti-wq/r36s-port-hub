@@ -628,6 +628,15 @@ function love.load(args)
   -- resolucao da tela (reconhecida ou escolhida) e canvas logico 640x480
   -- quando a tela tiver outro tamanho
   local okd, derr = pcall(function() require("core.display").boot() end)
+  do
+    App.refresh_screen_stretch()
+    local w, h = lg.getDimensions()
+    if App.screen_stretch_auto and App.screen_stretch then
+      local D = require("core.display")
+      U.log("Imagem da tela: esticada automaticamente (tela " .. w .. "x" .. h
+        .. ((D.device and D.device.name) and (", " .. D.device.name) or "") .. ")")
+    end
+  end
   if not okd then
     U.log("Resolução: falha na abertura:", tostring(derr))
     local w, h = lg.getDimensions()
@@ -1177,8 +1186,35 @@ local function draw_live_badges()
   end
 end
 
+-- imagem da tela: proporcao original (faixas pretas) ou esticada.
+-- Sem escolha do usuario (preferencia vazia), o hub decide sozinho: estica nas
+-- telas que nao sao 4:3 (ex.: R36 Ultra 720x720) e nao mexe nas 4:3.
+function App.screen_auto_stretch()
+  local w, h = lg.getDimensions()
+  if not w or not h or h == 0 then return false end
+  return math.abs(w / h - 4 / 3) > 0.05
+end
+function App.refresh_screen_stretch()
+  local p = Prefs.get("screen_stretch")
+  if p == "1" then App.screen_stretch, App.screen_stretch_auto = true, false
+  elseif p == "0" then App.screen_stretch, App.screen_stretch_auto = false, false
+  else App.screen_stretch, App.screen_stretch_auto = App.screen_auto_stretch(), true end
+end
+function App.set_screen_stretch(on)
+  App.screen_stretch = on and true or false
+  App.screen_stretch_auto = false
+  Prefs.set("screen_stretch", App.screen_stretch and "1" or "0")
+end
+--- volta a decisao automatica (pelo formato da tela)
+function App.set_screen_stretch_auto()
+  Prefs.set("screen_stretch", nil)
+  App.refresh_screen_stretch()
+end
+
 function love.draw()
   G.clip_reset()
+  -- modo automatico: acompanha a tela atual (troca de resolucao no meio do uso)
+  if App.screen_stretch_auto then App.screen_stretch = App.screen_auto_stretch() end
   -- canvas logico: no PC (tela de outro tamanho) ou enquanto a interface e capturada
   local cv = App.canvas or (Cap.active() and Cap.get_canvas()) or nil
   if cv then
@@ -1188,14 +1224,19 @@ function love.draw()
     lg.setCanvas()
     Cap.after_draw(cv)
     local w, h = lg.getDimensions()
-    local sc = math.min(w / T.W, h / T.H)
-    local ox, oy = math.floor((w - T.W * sc) / 2), math.floor((h - T.H * sc) / 2)
+    local sx = math.min(w / T.W, h / T.H)
+    local sy = sx
+    -- "Esticar para preencher" (Configuracoes > Aparencia): ocupa a tela toda
+    -- em telas que nao sao 4:3 (ex.: R36 Ultra 720x720); a captura (gravacao/
+    -- transmissao) continua no canvas 640x480
+    if App.screen_stretch and App.canvas then sx, sy = w / T.W, h / T.H end
+    local ox, oy = math.floor((w - T.W * sx) / 2), math.floor((h - T.H * sy) / 2)
     lg.clear(0, 0, 0, 1)
     lg.setColor(1, 1, 1, 1)
-    lg.draw(cv, ox, oy, 0, sc, sc)
+    lg.draw(cv, ox, oy, 0, sx, sy)
     lg.push()
     lg.translate(ox, oy)
-    lg.scale(sc, sc)
+    lg.scale(sx, sy)
     draw_live_badges()
     lg.pop()
   else
