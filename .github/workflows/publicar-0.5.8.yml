@@ -1,0 +1,57 @@
+# Publica a 0.5.8 BETA (disparo manual):
+#  1) avanca o main ate o ramo release-0.5.8 (codigo, licenca, update.json) e
+#     apaga o ramo;
+#  2) espera a Release v0.5.8 do repositorio do catalogo (publicada pelo
+#     workflow de la, no mesmo horario) e cria a Release v0.5.8 aqui, com os
+#     mesmos pacotes e o codigo-fonte.
+# Pode rodar de novo sem problema: o que ja foi feito e pulado.
+name: Publicar 0.5.8 BETA
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Avancar o main para o ramo release-0.5.8
+        run: |
+          git clone "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          if ! git ls-remote --exit-code --heads origin release-0.5.8 >/dev/null; then
+            echo "Ramo release-0.5.8 nao existe (ja publicado?)."; exit 0; fi
+          git fetch origin release-0.5.8
+          rel=$(git rev-parse FETCH_HEAD)
+          git fetch origin main
+          git checkout -q -B main origin/main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git merge-base --is-ancestor origin/main "$rel"; then
+            git push origin "$rel":refs/heads/main
+          else
+            # o main recebeu commits depois (ex.: ports.json): junta os dois
+            git merge --no-edit -m "Publica o codigo 0.5.8 BETA" "$rel"
+            git push origin HEAD:refs/heads/main
+          fi
+          git push origin --delete release-0.5.8
+      - name: Criar a Release v0.5.8 do codigo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v0.5.8 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "A v0.5.8 ja existe."; exit 0; fi
+          # espera a Release do catalogo (ate 40 min)
+          for i in $(seq 1 80); do
+            gh release view v0.5.8 -R liralflsti-wq/r36s-port-hub-catalogo >/dev/null 2>&1 && break
+            echo "Esperando a Release v0.5.8 do catalogo..."; sleep 30
+          done
+          git clone -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" src
+          mkdir pac && cd pac
+          gh release download v0.5.8 -R liralflsti-wq/r36s-port-hub-catalogo \
+            -p R36S-PORT-HUB-update.zip -p R36S-PORT-HUB.zip
+          gh release view v0.5.8 -R liralflsti-wq/r36s-port-hub-catalogo --json body -q .body > NOTAS.md
+          (cd ../src && git archive --format=zip --prefix=R36S-PORT-HUB-0.5.8/ -o ../pac/R36S-PORT-HUB-codigo-fonte.zip HEAD)
+          sha256sum *.zip
+          gh release create v0.5.8 -R "$GITHUB_REPOSITORY" --target main --latest \
+            --title "R36S PORT HUB 0.5.8 BETA" --notes-file NOTAS.md \
+            R36S-PORT-HUB-update.zip R36S-PORT-HUB.zip R36S-PORT-HUB-codigo-fonte.zip
